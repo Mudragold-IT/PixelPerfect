@@ -180,19 +180,26 @@ if (caseWrap) {
 }
 
 /* ==========================================================================
-   AMBIENT LAYER — the studio's own materials, always in motion
-   One idea on every page: fragments of the work drift behind the content —
-   a type sample, a metric, a chart, a play button, a tag chip, a code mark,
-   a pixel tile, a focus ring, a cursor. Three depths (the far one is small,
-   blurred and slow; the near one is larger and quicker) and three motions:
-   rising, crossing sideways, breathing in place. Density follows each band's
-   area, so every screenful carries several at once, and nothing stops when
-   the page stops scrolling.
+   AMBIENT LAYER — a field of the studio's own words, always moving
+   One idea on every page: the vocabulary of the work (Meta Ads, SEO, Reels,
+   Shopify, Next.js, Figma, GA4...) drifts in the background, small, quiet and
+   scattered across the whole band, with a few brand-coloured points and the
+   occasional shape among them. Words sit in groups; each group drifts on its
+   own line at its own speed, so the field never moves in lockstep. Nothing
+   stops when the page stops scrolling.
    Styles: the .ambient block at the end of styles.css.
    ========================================================================== */
 
 const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/* the studio's vocabulary: what the work is actually made of */
+const WORDS = [
+  "Meta Ads", "Google Ads", "SEO", "Reels", "Landing Page", "Shopify",
+  "WordPress", "Next.js", "React", "Figma", "Canva", "GA4", "WhatsApp API",
+  "Framer", "Zapier", "Copywriting", "Brand Kit", "Analytics"
+];
+
+/* the occasional larger shape, from the same world */
 const FRAGMENTS = [
   { cls: "f-type", html: "Aa" },
   { cls: "f-num", html: "+18%" },
@@ -235,16 +242,76 @@ const buildAmbient = () => {
     layer.setAttribute("aria-hidden", "true");
     layer.style.setProperty("--h", h + "px");
     layer.style.setProperty("--w", w + "px");
-    /* the drifting point field: a different grain and a different speed on
-       every band, and alternating direction so they never march together */
+    /* the drifting point field: its own grain and speed on every band, and
+       alternating direction so no two bands march together */
     layer.style.setProperty("--dust", Math.round(38 + noise(bi + 2) * 26) + "px");
     layer.style.setProperty("--dust-dur", Math.round(70 + noise(bi + 6) * 60) + "s");
     if (bi % 2) layer.classList.add("is-alt");
 
-    let count = Math.round(h / (narrow ? 78 : 62) + w / 210);
-    count = Math.max(narrow ? 10 : 12, Math.min(narrow ? 17 : 22, count));
-    /* the footer carries the links, so it breathes a little quieter */
-    if (band.classList.contains("site-footer")) count = Math.round(count * .65);
+    /* ---- the word field: groups of words, each drifting on its own line ----
+       Words are laid out on a grid first and then handed out one per slot, so
+       no two ever land on top of each other. */
+    const groups = narrow ? 3 : 4;
+    const perGroup = narrow ? 4 : 5;
+    const totalWords = groups * perGroup;
+    const quiet = band.classList.contains("site-footer");
+    const cols = narrow ? 3 : 5;
+    const rows = Math.ceil(totalWords / cols);
+    const slotCount = cols * rows;
+
+    let wi = 0;
+    let di = 0;
+
+    for (let g = 0; g < groups; g++) {
+      const gs = bi * 31 + g * 17 + 3;
+      const group = document.createElement("div");
+      group.className = "amb-words";
+      /* each group drifts its own way: a slow diagonal, a wide swing, a lift */
+      const span = narrow ? 26 : 40;
+      group.style.setProperty("--fx", Math.round((noise(gs) - .5) * 2 * span) + "px");
+      group.style.setProperty("--fy", Math.round((noise(gs + 1) - .5) * 2 * span) + "px");
+      group.style.setProperty("--dur", Math.round(46 + noise(gs + 2) * 44) + "s");
+      group.style.setProperty("--delay", "-" + Math.round(noise(gs + 3) * 40) + "s");
+
+      for (let k = 0; k < perGroup; k++) {
+        const ws = gs * 7 + k * 11 + 1;
+        const slot = (wi * 7 + bi * 3) % slotCount;
+        wi++;
+        const col = slot % cols;
+        const row = Math.floor(slot / cols);
+        const word = WORDS[(bi * 5 + g * 3 + k * 7) % WORDS.length];
+        const el = document.createElement("span");
+        el.className = "amb-word";
+        el.textContent = word;
+        el.style.setProperty("--x", (((col + .5) / cols) * 100 + (noise(ws) - .5) * 9).toFixed(1) + "%");
+        el.style.setProperty("--y", (((row + .5) / rows) * 100 + (noise(ws + 1) - .5) * 9).toFixed(1) + "%");
+        el.style.setProperty("--fs", ((narrow ? 9.5 : 11) + noise(ws + 2) * (narrow ? 2.5 : 4)).toFixed(1) + "px");
+        el.style.setProperty("--o", (quiet ? .12 : lerp(.15, .25, noise(ws + 3))).toFixed(3));
+        group.appendChild(el);
+      }
+
+      /* brand points travel with the words, on their own phase */
+      const dots = narrow ? 2 : 3;
+      for (let k = 0; k < dots; k++) {
+        const ds = gs * 13 + k * 5 + 2;
+        const dc = (di * 5) % cols;
+        const dr = Math.floor((di * 5) / cols) % rows;
+        di++;
+        const dot = document.createElement("span");
+        dot.className = "amb-dot";
+        dot.style.setProperty("--x", (((dc + .5) / cols) * 100 + (noise(ds) - .5) * 8).toFixed(1) + "%");
+        dot.style.setProperty("--y", (((dr + .3) / rows) * 100 + (noise(ds + 1) - .5) * 8).toFixed(1) + "%");
+        dot.style.setProperty("--s", Math.round(3 + noise(ds + 2) * 5) + "px");
+        dot.style.setProperty("--o", lerp(.35, .6, noise(ds + 3)).toFixed(2));
+        group.appendChild(dot);
+      }
+
+      layer.appendChild(group);
+    }
+
+    /* ---- a handful of larger shapes, so the field has depth as well ---- */
+    let count = narrow ? 5 : 6;
+    if (quiet) count = 4;
 
     for (let i = 0; i < count; i++) {
       const seed = bi * 97 + i * 13 + 1;
@@ -253,30 +320,25 @@ const buildAmbient = () => {
       const roll = noise(seed + 2);
       const mode = roll < .42 ? "rise" : roll < .7 ? "cross" : "breathe";
 
-      /* every ninth fragment is a big quiet shape out at the edge: the kind
-         of thing you catch in the corner of your eye, never head on */
-      const giant = narrow ? i % 6 === 3 : i % 9 === 5;
+      const giant = i === count - 1;
       let size = giant
-        ? lerp(narrow ? 120 : 150, narrow ? 190 : 250, noise(seed + 1))
-        : lerp(d.size[0], d.size[1], noise(seed + 1));
+        ? lerp(narrow ? 110 : 150, narrow ? 170 : 240, noise(seed + 1))
+        : lerp(d.size[0], d.size[1], noise(seed + 1)) * (narrow ? 1 : 1);
 
-      /* golden-ratio spread across the width, with every third one pushed
-         out to an edge so the margins carry the most weight */
       let x = ((i * 0.61803 + bi * 0.37) % 1) * Math.max(0, w - size);
-      if (i % 3 === 0) {
-        x = i % 6 === 0
+      if (i % 2 === 0) {
+        x = i % 4 === 0
           ? lerp(0, .06, noise(seed + 7)) * w
           : lerp(.94, 1, noise(seed + 7)) * w - size;
       }
       x = Math.max(2, Math.min(w - size - 2, x));
 
-      /* stratified down the band, so no screenful is ever bare */
       const y = Math.max(4, Math.min(h - size - 4, ((i + noise(seed + 9)) / count) * h));
 
       const edge = x < w * .1 || x > w * .88;
       let alpha = giant ? .055 : lerp(d.alpha[0], d.alpha[1], noise(seed + 11));
       if (edge) alpha *= 1.3;
-      else alpha = Math.min(alpha, .095);   /* over the copy: never the loud one */
+      else alpha = Math.min(alpha, .095);
 
       const el = document.createElement("span");
       el.className = "amb " + f.cls;

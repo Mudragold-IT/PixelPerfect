@@ -229,6 +229,7 @@ p:last-child { margin-bottom: 0; }
   --frag-soft: rgba(255, 255, 255, .14);
   --frag-amb: rgba(138, 185, 255, .62);
   --dust-o: .40;
+  --dot: #8AB9FF;
 }
 .band-paper, .band-soft, .band-sky {
   --amb-1: rgba(0, 114, 254, .10);
@@ -239,6 +240,7 @@ p:last-child { margin-bottom: 0; }
   --frag-soft: rgba(0, 30, 84, .12);
   --frag-amb: rgba(0, 87, 194, .52);
   --dust-o: .30;
+  --dot: #0072FE;
 }
 
 .band-navy a:not(.btn), .band-midnight a:not(.btn), .hero a:not(.btn) { color: #fff; }
@@ -1711,6 +1713,50 @@ p:last-child { margin-bottom: 0; }
   to { transform: translate3d(calc(-1 * var(--dust, 46px)), calc(-1 * var(--dust, 46px)), 0); }
 }
 
+/* the word field: small pieces of the studio's vocabulary, scattered across
+   the whole band. Each group of words drifts on its own line at its own
+   speed, so the field never moves as one block. */
+.amb-words {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation-name: amb-field;
+  animation-duration: var(--dur, 70s);
+  animation-delay: var(--delay, 0s);
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  animation-timing-function: var(--ease-in-out);
+}
+
+@keyframes amb-field {
+  from { transform: translate3d(calc(-1 * var(--fx, 40px)), calc(-1 * var(--fy, 40px)), 0); }
+  to { transform: translate3d(var(--fx, 40px), var(--fy, 40px), 0); }
+}
+
+.amb-word {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  white-space: nowrap;
+  font: 500 var(--fs, 12px)/1 var(--body);
+  letter-spacing: .03em;
+  color: var(--frag-amb, var(--frag));
+  opacity: var(--o, .14);
+  transform: translate3d(-50%, -50%, 0);
+}
+
+.amb-dot {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s, 5px);
+  height: var(--s, 5px);
+  border-radius: 50%;
+  background: var(--dot, var(--fill));
+  opacity: var(--o, .45);
+  transform: translate3d(-50%, -50%, 0);
+}
+
 .amb {
   position: absolute;
   display: grid;
@@ -1882,6 +1928,7 @@ p:last-child { margin-bottom: 0; }
     left: var(--x);
     top: var(--y);
   }
+  .amb-words { animation: none !important; transform: none !important; }
 }
 
 /* ==========================================================================
