@@ -186,6 +186,103 @@ if (caseWrap) {
     </section>`).join("");
 }
 
+/* ==========================================================================
+   AMBIENT LAYER — ghost fragments of the work
+   One idea, used on every page: the studio's own materials float behind the
+   content, very faint, in the quiet top and bottom margins of each band.
+   Eight fragment types, three depths. Never behind body copy.
+   Styles: the .ambient block at the end of styles.css.
+   ========================================================================== */
+
+const FRAGMENTS = [
+  { cls: "f-type", html: "Aa" },
+  { cls: "f-num", html: "+18%" },
+  { cls: "f-chip", html: "Reel" },
+  { cls: "f-code", html: "&lt;/&gt;" },
+  { cls: "f-bar", html: "<i></i><i></i><i></i>" },
+  { cls: "f-play", html: "<i></i>" },
+  { cls: "f-tile", html: "<i></i><i></i><i></i>" },
+  { cls: "f-ring", html: "" }
+];
+
+/* deterministic, so a band looks the same on every page load and every visit */
+const noise = (seed) => {
+  const x = Math.sin(seed * 12.9898) * 43758.5453;
+  return x - Math.floor(x);
+};
+
+/* depth 0 = far (small, faint, slow, softer), 2 = near */
+const DEPTH = [
+  { size: .72, alpha: .55, dur: [104, 132], blur: 1.1 },
+  { size: 1, alpha: 1, dur: [76, 100], blur: .5 },
+  { size: 1.18, alpha: 1.25, dur: [58, 78], blur: .2 }
+];
+
+/* quiet slots: the top and bottom padding of a band, never the middle */
+const SLOTS = [
+  { x: "2.5vw", y: "40px", size: 60, depth: 2 },
+  { x: "calc(100% - 17vw)", y: "50px", size: 44, depth: 1 },
+  { x: "5vw", y: "calc(100% - 124px)", size: 52, depth: 1 },
+  { x: "calc(100% - 12vw)", y: "calc(100% - 104px)", size: 36, depth: 0 },
+  { x: "46vw", y: "34px", size: 30, depth: 0 }
+];
+
+const bands = $$(".band, .hero, .page-hero, .site-footer");
+bands.forEach((band, bi) => {
+  const tight = band.classList.contains("band-tight");
+  const count = tight ? 3 : 5;
+  const layer = document.createElement("div");
+  layer.className = "ambient";
+  layer.setAttribute("aria-hidden", "true");
+
+  /* the footer's top-left corner is the logo, so it starts one slot over */
+  const order = band.classList.contains("site-footer") ? [1, 2, 3, 4, 0] : [0, 1, 2, 3, 4];
+
+  for (let i = 0; i < count; i++) {
+    const slot = SLOTS[order[i]];
+    const d = DEPTH[slot.depth];
+    const f = FRAGMENTS[(bi * 3 + i * 5) % FRAGMENTS.length];
+    const seed = bi * 11 + i * 7 + 1;
+    const el = document.createElement("span");
+    el.className = "amb " + f.cls;
+    el.innerHTML = f.html;
+    el.style.setProperty("--x", slot.x);
+    el.style.setProperty("--y", slot.y);
+    el.style.setProperty("--s", Math.round(slot.size * d.size) + "px");
+    el.style.setProperty("--o", (0.095 * d.alpha + noise(seed) * 0.03).toFixed(3));
+    el.style.setProperty("--blur", d.blur + "px");
+    el.style.setProperty("--dur", Math.round(d.dur[0] + noise(seed + 3) * (d.dur[1] - d.dur[0])) + "s");
+    el.style.setProperty("--delay", "-" + Math.round(noise(seed + 5) * 40) + "s");
+    el.style.setProperty("--dx", Math.round((noise(seed + 7) - .5) * 34) + "px");
+    el.style.setProperty("--dy", Math.round((noise(seed + 9) - .5) * 40) + "px");
+    el.style.setProperty("--rot", ((noise(seed + 11) - .5) * 8).toFixed(1) + "deg");
+    el.style.setProperty("--rot2", ((noise(seed + 13) - .5) * 5).toFixed(1) + "deg");
+    layer.appendChild(el);
+  }
+
+  band.appendChild(layer);
+});
+
+/* scroll parallax: each ambient layer drifts a few pixels against the page */
+const parallax = [];
+const measureParallax = () => {
+  parallax.length = 0;
+  $$(".ambient").forEach((el) => {
+    const host = el.parentElement;
+    parallax.push({ el, top: host.getBoundingClientRect().top + window.scrollY });
+  });
+};
+const driftParallax = () => {
+  const y = window.scrollY || 0;
+  const vh = window.innerHeight;
+  parallax.forEach((p) => {
+    const rel = y - p.top;
+    if (rel < -vh || rel > vh * 2) return;
+    const shift = Math.max(-18, Math.min(18, rel * 0.045));
+    p.el.style.setProperty("--par", shift.toFixed(1) + "px");
+  });
+};
+
 /* ---------- header: stuck state + reading progress ---------- */
 
 const header = $(".site-header");
@@ -198,9 +295,28 @@ const onScroll = () => {
     const max = document.documentElement.scrollHeight - window.innerHeight;
     progress.style.width = (max > 0 ? Math.min(1, y / max) * 100 : 0) + "%";
   }
+  if (glow) {
+    const shift = Math.max(0, Math.min(120, y * 0.12));
+    glow.style.transform = "translate3d(0, " + shift.toFixed(1) + "px, 0)";
+  }
+  driftParallax();
 };
-addEventListener("scroll", onScroll, { passive: true });
-addEventListener("resize", onScroll);
+
+let scrollQueued = false;
+const onScrollQueued = () => {
+  if (scrollQueued) return;
+  scrollQueued = true;
+  requestAnimationFrame(() => {
+    onScroll();
+    scrollQueued = false;
+  });
+};
+
+const glow = $(".hero .glow, .page-hero .glow");
+measureParallax();
+addEventListener("scroll", onScrollQueued, { passive: true });
+addEventListener("resize", () => { measureParallax(); onScroll(); });
+addEventListener("load", measureParallax);
 onScroll();
 
 /* ---------- mobile menu ---------- */
