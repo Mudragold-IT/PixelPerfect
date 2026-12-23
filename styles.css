@@ -1713,26 +1713,10 @@ p:last-child { margin-bottom: 0; }
   to { transform: translate3d(calc(-1 * var(--dust, 46px)), calc(-1 * var(--dust, 46px)), 0); }
 }
 
-/* the word field: small pieces of the studio's vocabulary, scattered across
-   the whole band. Each group of words drifts on its own line at its own
-   speed, so the field never moves as one block. */
-.amb-words {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  animation-name: amb-field;
-  animation-duration: var(--dur, 70s);
-  animation-delay: var(--delay, 0s);
-  animation-iteration-count: infinite;
-  animation-direction: alternate;
-  animation-timing-function: var(--ease-in-out);
-}
-
-@keyframes amb-field {
-  from { transform: translate3d(calc(-1 * var(--fx, 40px)), calc(-1 * var(--fy, 40px)), 0); }
-  to { transform: translate3d(var(--fx, 40px), var(--fy, 40px), 0); }
-}
-
+/* the word field: one size for every word, one weight, and each word drifts
+   on its own small orbit at its own speed. main.js places them in the gaps
+   and gives each one the drift it is allowed, so the field keeps moving while
+   nothing ever travels over the copy. */
 .amb-word {
   position: absolute;
   left: var(--x);
@@ -1742,7 +1726,29 @@ p:last-child { margin-bottom: 0; }
   letter-spacing: .03em;
   color: var(--frag-amb, var(--frag));
   opacity: var(--o, .14);
-  transform: translate3d(-50%, -50%, 0);
+  animation: amb-word-move var(--dur, 60s) var(--ease-in-out) var(--delay, 0s) infinite alternate;
+  backface-visibility: hidden;
+}
+
+.amb-word[data-dir="cross"] { animation-name: amb-word-x; }
+.amb-word[data-dir="rise"] { animation-name: amb-word-y; }
+.amb-word[data-dir="breathe"] { animation-name: amb-word-orbit; }
+
+@keyframes amb-word-move {
+  from { transform: translate3d(calc(-50% - var(--amp, 8px)), calc(-50% - var(--amp, 8px) * .5), 0); }
+  to { transform: translate3d(calc(-50% + var(--amp, 8px)), calc(-50% + var(--amp, 8px) * .5), 0); }
+}
+@keyframes amb-word-x {
+  from { transform: translate3d(calc(-50% - var(--amp, 40px)), -50%, 0); }
+  to { transform: translate3d(calc(-50% + var(--amp, 40px)), -50%, 0); }
+}
+@keyframes amb-word-y {
+  from { transform: translate3d(-50%, calc(-50% + var(--amp, 20px)), 0); }
+  to { transform: translate3d(-50%, calc(-50% - var(--amp, 20px)), 0); }
+}
+@keyframes amb-word-orbit {
+  from { transform: translate3d(calc(-50% - var(--amp, 8px) * .6), calc(-50% - var(--amp, 8px) * .5), 0); }
+  to { transform: translate3d(calc(-50% + var(--amp, 8px) * .6), calc(-50% + var(--amp, 8px) * .5), 0); }
 }
 
 @media (max-width: 700px) {
@@ -1758,7 +1764,15 @@ p:last-child { margin-bottom: 0; }
   border-radius: 50%;
   background: var(--dot, var(--fill));
   opacity: var(--o, .45);
-  transform: translate3d(-50%, -50%, 0);
+  animation: amb-dot-move var(--dur, 50s) var(--ease-in-out) var(--delay, 0s) infinite alternate;
+}
+
+.amb-dot[data-dir="cross"] { animation-name: amb-word-x; }
+.amb-dot[data-dir="breathe"] { animation-name: amb-word-orbit; }
+
+@keyframes amb-dot-move {
+  from { transform: translate3d(calc(-50% - var(--amp, 6px)), calc(-50% - var(--amp, 6px) * .5), 0); }
+  to { transform: translate3d(calc(-50% + var(--amp, 6px)), calc(-50% + var(--amp, 6px) * .5), 0); }
 }
 
 .amb {
@@ -1784,8 +1798,8 @@ p:last-child { margin-bottom: 0; }
 
 /* three motions: up the band, across it, or breathing where it sits */
 .amb.is-rise { left: var(--x); top: var(--h); animation-name: amb-rise; }
-.amb.is-cross { left: calc(-1 * (var(--s) + 60px)); top: var(--y); animation-name: amb-cross; }
-.amb.is-cross.is-rev { left: var(--w); animation-name: amb-cross-rev; }
+.amb.is-cross { left: var(--x); top: var(--y); animation-name: amb-shape-cross; }
+.amb.is-cross.is-rev { left: var(--x); animation-name: amb-shape-cross; }
 .amb.is-breathe {
   left: var(--x);
   top: var(--y);
@@ -1800,6 +1814,11 @@ p:last-child { margin-bottom: 0; }
     transform: translate3d(var(--dx, 0px), calc(-1 * (var(--h) + var(--s) + 70px)), 0)
       rotate(calc(var(--rot, 0deg) + var(--rot2, 0deg)));
   }
+}
+
+@keyframes amb-shape-cross {
+  from { transform: translate3d(calc(-1 * var(--drift, 20px)), 0, 0) rotate(var(--rot, 0deg)); }
+  to { transform: translate3d(var(--drift, 20px), 0, 0) rotate(calc(var(--rot, 0deg) + var(--rot2, 0deg))); }
 }
 
 @keyframes amb-cross {
@@ -1932,7 +1951,10 @@ p:last-child { margin-bottom: 0; }
     left: var(--x);
     top: var(--y);
   }
-  .amb-words { animation: none !important; transform: none !important; }
+  .amb-word, .amb-dot {
+    animation: none !important;
+    transform: translate3d(-50%, -50%, 0) !important;
+  }
 }
 
 /* ==========================================================================
@@ -2006,3 +2028,133 @@ p:last-child { margin-bottom: 0; }
 }
 .cta-grid .lead { max-width: 54ch; }
 .cta-actions { padding-bottom: 0; }
+
+/* ==========================================================================
+   Photography
+   Real pictures, one treatment on every one of them: a soft radius, a cool
+   navy wash and a gradient at the foot, so a photograph sits inside the brand
+   instead of on top of it. Where a picture could be mistaken for our team or
+   a client's own premises, the caption says plainly that it is not.
+   ========================================================================== */
+
+.shot {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: linear-gradient(160deg, #0B2E68, var(--midnight));
+  box-shadow: var(--soft-2);
+  isolation: isolate;
+}
+
+.shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(.86) contrast(1.04) brightness(.97);
+}
+
+/* the brand wash: a cool tint, then a navy gradient at the foot */
+.shot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(0, 104, 232, .18);
+  mix-blend-mode: color;
+  pointer-events: none;
+}
+
+.shot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(180deg, rgba(0, 30, 84, .10) 0%, rgba(0, 30, 84, .14) 46%, rgba(0, 15, 46, .58) 100%);
+  pointer-events: none;
+}
+
+.shot-cap {
+  position: absolute;
+  z-index: 3;
+  left: clamp(18px, 2.4vw, 34px);
+  right: clamp(18px, 2.4vw, 34px);
+  bottom: clamp(16px, 2vw, 30px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  margin: 0;
+  color: rgba(255, 255, 255, .93);
+  font-size: .95rem;
+  line-height: 1.4;
+  text-align: left;
+  text-shadow: 0 1px 18px rgba(0, 8, 26, .6);
+}
+
+.shot-cap span {
+  font: 600 .68rem/1 var(--body);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--accent-dark);
+  white-space: nowrap;
+}
+
+.shot-wide, .shot-case { aspect-ratio: 21 / 9; }
+.shot-hero { aspect-ratio: 3 / 2; }
+.shot-case { margin-bottom: clamp(28px, 3.4vw, 52px); }
+
+.shot-band {
+  position: relative;
+  padding-block: clamp(24px, 3.2vw, 54px);
+  background: linear-gradient(180deg, #FFFFFF, #F8FBFF);
+}
+
+/* the page hero gives the photograph a real column, not a thumbnail */
+.page-hero .grid-2.is-photo {
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+  align-items: center;
+}
+.page-hero .shot-hero { width: 100%; justify-self: end; }
+
+@media (max-width: 900px) {
+  .page-hero .grid-2.is-photo { grid-template-columns: 1fr; align-items: start; }
+  .page-hero .shot-hero { aspect-ratio: 16 / 10; margin-top: 6px; }
+  .shot-wide, .shot-case { aspect-ratio: 4 / 3; }
+  .shot-cap { font-size: .86rem; }
+}
+
+/* ==========================================================================
+   Two layers, read at a glance
+   The word field is flat, dim and underneath. Everything that holds something
+   to read is lifted: a soft shadow and its own stacking context, so the page
+   reads as words below and content above.
+   ========================================================================== */
+
+.wrap > *,
+.section-head,
+.case-head,
+.hero-inner > *,
+.pillar-row,
+.spec-grid > div,
+.case-meta > div {
+  position: relative;
+  z-index: 1;
+}
+
+.handoff-panel,
+.quote-card,
+.proof-card,
+.case-result {
+  box-shadow: var(--soft-2);
+}
+
+.band-navy .principle,
+.band-midnight .principle,
+.band-navy .next-pillar,
+.band-midnight .next-pillar,
+.hero .frame,
+.page-hero .frame {
+  box-shadow: var(--ring-light), 0 40px 70px -44px rgba(0, 8, 26, .95);
+}

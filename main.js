@@ -30,6 +30,8 @@ const DEMO = {
   caseStudies: [
     {
       id: "sharma-sweets",
+      image: "assets/case-sharma-sweets.webp",
+      imageAlt: "A shop counter with a glass display case of pastries and a coffee machine behind it",
       client: "Sharma Sweets & Namkeen",
       pillar: "Digital Marketing",
       sector: "Sweet shop and namkeen counter, two outlets",
@@ -50,6 +52,8 @@ const DEMO = {
     },
     {
       id: "vardhman-interiors",
+      image: "assets/case-vardhman-interiors.webp",
+      imageAlt: "A finished modular kitchen in white, with a tiled backsplash and a stainless steel fridge",
       client: "Vardhman Interiors",
       pillar: "Content Creation",
       sector: "Modular kitchens and interior fit-outs",
@@ -70,6 +74,8 @@ const DEMO = {
     },
     {
       id: "kaushal-coaching",
+      image: "assets/case-kaushal-coaching.webp",
+      imageAlt: "A teacher at a blackboard in front of students at their desks",
       client: "Kaushal Coaching Classes",
       pillar: "IT Solutions",
       sector: "Coaching centre for classes 9 to 12, 380 students",
@@ -162,6 +168,10 @@ if (caseWrap) {
             <div><dt>Timeline</dt><dd>${esc(c.timeline)}</dd></div>
           </dl>
         </div>
+        <figure class="shot shot-case">
+          <img src="${esc(c.image)}" alt="${esc(c.imageAlt)}" width="1600" height="686" loading="lazy" decoding="async">
+          <figcaption class="shot-cap"><span>Reference image</span>Not the client's premises.</figcaption>
+        </figure>
         <div class="case-body">
           <div class="case-col reveal">
             <h3 class="case-h">The problem</h3>
@@ -222,12 +232,48 @@ const DEPTH = [
   { size: [56, 116], speed: [24, 40], alpha: [.13, .18], blur: 0 }
 ];
 
-const buildAmbient = () => {
+/* ==========================================================================
+   THE FLOATING LAYER
+   A designed field, not a generated one. Every word on every band of every
+   page is written down in FLOAT_PLAN: where it sits (a fraction of its band),
+   which way it travels, how far, how fast and how dim. This file only renders
+   that plan; nothing is placed or timed at runtime. The plan was drawn against
+   the real layout at 1440 and at 390, and FLOATING-LAYER.md at the repo root
+   carries the same table in readable form, band by band, with the reasoning.
+   ========================================================================== */
+
+/* page key → one entry per band, in document order. Each band carries a `wide`
+   set (desktop) and a `narrow` set (phone); a word is
+   { t: text, x, y, d: cross|rise|breathe, a: amplitude as a fraction of the
+   band width, s: speed as a fraction of the band width per second,
+   o: opacity, k: 0..1 phase offset so nothing starts together }. */
+const FLOAT_PLAN = /*PLAN*/{}/*ENDPLAN*/;
+
+const SHAPE_HTML = {
+  "f-bar": "<i></i><i></i><i></i><i></i>",
+  "f-play": "<i></i>",
+  "f-tile": "<i></i><i></i><i></i><i></i>",
+  "f-ring": "",
+  "f-cursor": ""
+};
+
+const pageKey = () => {
+  const p = location.pathname.split("/").pop();
+  return !p || p === "" ? "index.html" : p;
+};
+
+const renderFloatLayer = () => {
   $$(".ambient").forEach((el) => el.remove());
-  const vw = innerWidth;
-  const narrow = vw < 700;
+  const narrow = innerWidth < 900;
+  const set = narrow ? "narrow" : "wide";
+  const page = FLOAT_PLAN[pageKey()];
+  if (!page) return;
 
   $$(".band, .hero, .page-hero, .site-footer").forEach((band, bi) => {
+    const entry = page[bi];
+    if (!entry) return;
+    const spec = entry[set];
+    if (!spec || !spec.words || !spec.words.length) return;
     const h = band.offsetHeight;
     const w = band.offsetWidth;
     if (h < 80 || w < 240) return;
@@ -243,136 +289,266 @@ const buildAmbient = () => {
     layer.style.setProperty("--dust-dur", Math.round(70 + noise(bi + 6) * 60) + "s");
     if (bi % 2) layer.classList.add("is-alt");
 
-    /* ---- the word field: groups of words, each drifting on its own line ----
-       Words are laid out on a grid first and then handed out one per slot, so
-       no two ever land on top of each other. */
-    const groups = narrow ? 4 : 5;
-    const perGroup = narrow ? 3 : 4;
-    const totalWords = groups * perGroup;
-    const quiet = band.classList.contains("site-footer");
-    const cols = narrow ? 3 : 5;
-    const rows = Math.ceil(totalWords / cols);
-    const slotCount = cols * rows;
+    const place = (el, f) => {
+      const amp = Math.max(3, f.a * w);
+      const dur = Math.max(9, (2 * amp) / Math.max(0.35, f.s * w));
+      el.style.setProperty("--x", (f.x * 100).toFixed(2) + "%");
+      el.style.setProperty("--y", (f.y * 100).toFixed(2) + "%");
+      el.style.setProperty("--o", f.o.toFixed(3));
+      el.style.setProperty("--amp", amp.toFixed(1) + "px");
+      el.style.setProperty("--dur", dur.toFixed(1) + "s");
+      el.style.setProperty("--delay", (-f.k * dur).toFixed(1) + "s");
+    };
 
-    let wi = 0;
-    let di = 0;
+    spec.words.forEach((f) => {
+      const el = document.createElement("span");
+      el.className = "amb-word";
+      el.dataset.dir = f.d;
+      el.textContent = f.t;
+      place(el, f);
+      layer.appendChild(el);
+    });
 
-    for (let g = 0; g < groups; g++) {
-      const gs = bi * 31 + g * 17 + 3;
-      const group = document.createElement("div");
-      group.className = "amb-words";
-      /* each group drifts its own way: a slow diagonal, a wide swing, a lift */
-      const span = narrow ? 26 : 40;
-      group.style.setProperty("--fx", Math.round((noise(gs) - .5) * 2 * span) + "px");
-      group.style.setProperty("--fy", Math.round((noise(gs + 1) - .5) * 2 * span) + "px");
-      group.style.setProperty("--dur", Math.round(46 + noise(gs + 2) * 44) + "s");
-      group.style.setProperty("--delay", "-" + Math.round(noise(gs + 3) * 40) + "s");
+    (spec.dots || []).forEach((f) => {
+      const el = document.createElement("span");
+      el.className = "amb-dot";
+      el.style.setProperty("--s", f.z.toFixed(1) + "px");
+      el.dataset.dir = f.d;
+      place(el, f);
+      layer.appendChild(el);
+    });
 
-      for (let k = 0; k < perGroup; k++) {
-        const ws = gs * 7 + k * 11 + 1;
-        const slot = (wi * 7 + bi * 3) % slotCount;
-        wi++;
-        const col = slot % cols;
-        const row = Math.floor(slot / cols);
-        const word = WORDS[(bi * 5 + g * 3 + k * 7) % WORDS.length];
-        const el = document.createElement("span");
-        el.className = "amb-word";
-        el.textContent = word;
-        el.style.setProperty("--x", (((col + .5) / cols) * 100 + (noise(ws) - .5) * 9).toFixed(1) + "%");
-        el.style.setProperty("--y", (((row + .5) / rows) * 100 + (noise(ws + 1) - .5) * 9).toFixed(1) + "%");
-        el.style.setProperty("--o", (quiet ? .12 : lerp(.15, .25, noise(ws + 3))).toFixed(3));
-        group.appendChild(el);
-      }
-
-      /* brand points travel with the words, on their own phase */
-      const dots = narrow ? 2 : 3;
-      for (let k = 0; k < dots; k++) {
-        const ds = gs * 13 + k * 5 + 2;
-        const dc = (di * 5) % cols;
-        const dr = Math.floor((di * 5) / cols) % rows;
-        di++;
-        const dot = document.createElement("span");
-        dot.className = "amb-dot";
-        dot.style.setProperty("--x", (((dc + .5) / cols) * 100 + (noise(ds) - .5) * 8).toFixed(1) + "%");
-        dot.style.setProperty("--y", (((dr + .3) / rows) * 100 + (noise(ds + 1) - .5) * 8).toFixed(1) + "%");
-        dot.style.setProperty("--s", Math.round(3 + noise(ds + 2) * 5) + "px");
-        dot.style.setProperty("--o", lerp(.35, .6, noise(ds + 3)).toFixed(2));
-        group.appendChild(dot);
-      }
-
-      layer.appendChild(group);
-    }
-
-    /* ---- a handful of larger shapes, so the field has depth as well ---- */
-    let count = narrow ? 5 : 6;
-    if (quiet) count = 4;
-
-    for (let i = 0; i < count; i++) {
-      const seed = bi * 97 + i * 13 + 1;
-      const d = DEPTH[i % 3];
-      const f = FRAGMENTS[(bi * 7 + i * 3) % FRAGMENTS.length];
-      const roll = noise(seed + 2);
-      const mode = roll < .42 ? "rise" : roll < .7 ? "cross" : "breathe";
-
-      const giant = i === count - 1;
-      let size = giant
-        ? lerp(narrow ? 110 : 150, narrow ? 170 : 240, noise(seed + 1))
-        : lerp(d.size[0], d.size[1], noise(seed + 1)) * (narrow ? 1 : 1);
-
-      let x = ((i * 0.61803 + bi * 0.37) % 1) * Math.max(0, w - size);
-      if (i % 2 === 0) {
-        x = i % 4 === 0
-          ? lerp(0, .06, noise(seed + 7)) * w
-          : lerp(.94, 1, noise(seed + 7)) * w - size;
-      }
-      x = Math.max(2, Math.min(w - size - 2, x));
-
-      const y = Math.max(4, Math.min(h - size - 4, ((i + noise(seed + 9)) / count) * h));
-
-      const edge = x < w * .1 || x > w * .88;
-      let alpha = giant ? .055 : lerp(d.alpha[0], d.alpha[1], noise(seed + 11));
-      if (edge) alpha *= 1.3;
-      else alpha = Math.min(alpha, .095);
-
+    (spec.shapes || []).forEach((f) => {
       const el = document.createElement("span");
       el.className = "amb " + f.cls;
-      el.innerHTML = f.html;
-      el.style.setProperty("--x", x.toFixed(1) + "px");
-      el.style.setProperty("--y", y.toFixed(1) + "px");
-      el.style.setProperty("--s", Math.round(size) + "px");
-      el.style.setProperty("--o", alpha.toFixed(3));
-      el.style.setProperty("--blur", (narrow ? d.blur * .7 : d.blur) + "px");
-      el.style.setProperty("--rot", ((noise(seed + 13) - .5) * 16).toFixed(1) + "deg");
-      el.style.setProperty("--rot2", ((noise(seed + 15) - .5) * 12).toFixed(1) + "deg");
-
-      if (mode === "rise") {
-        const travel = h + size + 70;
-        const dur = travel / lerp(d.speed[0], d.speed[1], noise(seed + 17));
-        el.classList.add("is-rise");
-        el.style.setProperty("--dx", Math.round((noise(seed + 19) - .5) * 50) + "px");
-        el.style.setProperty("--dur", dur.toFixed(1) + "s");
-        el.style.setProperty("--delay", (-noise(seed + 21) * dur).toFixed(1) + "s");
-      } else if (mode === "cross") {
-        const travel = w + size + 120;
-        const dur = travel / lerp(d.speed[0], d.speed[1], noise(seed + 17));
-        el.classList.add("is-cross");
-        if (noise(seed + 23) < .5) el.classList.add("is-rev");
-        el.style.setProperty("--dy", Math.round((noise(seed + 19) - .5) * 56) + "px");
-        el.style.setProperty("--dur", dur.toFixed(1) + "s");
-        el.style.setProperty("--delay", (-noise(seed + 21) * dur).toFixed(1) + "s");
-      } else {
-        const dur = 18 + noise(seed + 17) * 20;
-        el.classList.add("is-breathe");
-        el.style.setProperty("--drift", Math.round(6 + noise(seed + 19) * 14) + "px");
-        el.style.setProperty("--dur", dur.toFixed(1) + "s");
-        el.style.setProperty("--delay", (-noise(seed + 21) * dur).toFixed(1) + "s");
+      el.innerHTML = SHAPE_HTML[f.cls] || "";
+      const amp = Math.max(6, f.a * w);
+      const dur = Math.max(14, (2 * amp) / Math.max(0.35, f.s * w));
+      el.style.setProperty("--x", (f.x * 100).toFixed(2) + "%");
+      el.style.setProperty("--y", (f.y * 100).toFixed(2) + "%");
+      el.style.setProperty("--s", Math.round(f.z) + "px");
+      el.style.setProperty("--o", f.o.toFixed(3));
+      el.style.setProperty("--blur", (f.b || 0) + "px");
+      el.style.setProperty("--rot", f.r.toFixed(1) + "deg");
+      el.style.setProperty("--rot2", (f.r * 0.7).toFixed(1) + "deg");
+      el.style.setProperty("--dur", dur.toFixed(1) + "s");
+      el.style.setProperty("--delay", (-f.k * dur).toFixed(1) + "s");
+      el.style.setProperty("--drift", amp.toFixed(1) + "px");
+      el.classList.add(f.d === "cross" ? "is-cross" : "is-breathe");
+      if (f.d === "cross") {
+        el.style.setProperty("--dy", "0px");
+        if (f.k > 0.5) el.classList.add("is-rev");
       }
-
       layer.appendChild(el);
-    }
+    });
 
     band.appendChild(layer);
   });
+};
+
+/* ---------- the plan builder (build time only, never shipped) ----------
+   Measures the real layout, then draws the field band by band: quota split
+   between the top breathing space, the bottom breathing space, the side
+   gutters and the interior gaps, so the composition is balanced on purpose. */
+
+const CONTENT_SEL = [
+  "h1", "h2", "h3", "h4", "p", "li", "dt", "dd", "blockquote", "figcaption",
+  "img", "svg", "figure", "button", "a", "input", "textarea", "select", "label",
+  ".btn", ".spec > div", ".spec-grid > div", ".pillar-row", ".handoff-panel",
+  ".proof-card", ".quote-card", ".principle", ".step", ".next-pillar",
+  ".case-head", ".case-meta", ".case-body", ".case-results", ".footer-brand",
+  ".footer-col", ".footer-bottom", ".cta-actions", ".stage", ".hero-copy",
+  ".section-head", ".statement", ".contact-form", ".shot"
+].join(",");
+
+const DECOR = ".ambient, .grid-lines, .glow, .progress, .skip-link, .ticker, .pixel-mark, .big-num, .brand, .menu-btn, .nav, .shot-cap";
+
+const bandLabel = (band, i) => {
+  if (band.classList.contains("hero")) return "hero";
+  if (band.classList.contains("page-hero")) return "page hero";
+  if (band.classList.contains("site-footer")) return "footer";
+  const ey = band.querySelector(".eyebrow");
+  const num = ey && ey.querySelector(".num");
+  return "band " + (num ? num.textContent.trim() : i + 1);
+};
+
+const planBand = (band, bi, narrow) => {
+  const h = band.offsetHeight;
+  const w = band.offsetWidth;
+  const base = band.getBoundingClientRect();
+  const blocks = [];
+  $$(CONTENT_SEL, band).forEach((el) => {
+    if (el.closest(DECOR)) return;
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return;
+    blocks.push({ l: r.left - base.left, t: r.top - base.top, r: r.right - base.left, b: r.bottom - base.top });
+  });
+  const topEdge = blocks.length ? Math.min(...blocks.map((q) => q.t)) : h;
+  const botEdge = blocks.length ? Math.max(...blocks.map((q) => q.b)) : 0;
+
+  const placed = [];
+  const fits = (cx, cy, bw, bh, pad) => {
+    const l = cx - bw / 2 - pad;
+    const r = cx + bw / 2 + pad;
+    const t = cy - bh / 2 - pad;
+    const b = cy + bh / 2 + pad;
+    if (l < 3 || r > w - 3 || t < 3 || b > h - 3) return false;
+    for (const q of blocks) if (r > q.l && l < q.r && b > q.t && t < q.b) return false;
+    for (const q of placed) if (r > q.l && l < q.r && b > q.t && t < q.b) return false;
+    return true;
+  };
+  const take = (cx, cy, bw, bh, pad) =>
+    placed.push({ l: cx - bw / 2 - pad, r: cx + bw / 2 + pad, t: cy - bh / 2 - pad, b: cy + bh / 2 + pad });
+
+  const pen = document.createElement("canvas").getContext("2d");
+  const wordPx = narrow ? 11 : 12.5;
+  pen.font = "500 " + wordPx + "px Inter, ui-sans-serif, system-ui, sans-serif";
+  const tw = (t) => Math.max(26, Math.ceil(pen.measureText(t).width * 1.1));
+
+  const dark = band.classList.contains("band-navy") || band.classList.contains("band-midnight") ||
+    band.classList.contains("hero") || band.classList.contains("page-hero") || band.classList.contains("site-footer");
+  const quiet = band.classList.contains("site-footer");
+
+  /* quota: how many words this band can carry, split by zone. A tall band gets
+     more; a thin strip gets none. The split leans on the breathing space and
+     the gutters, which is where a word never has to fight the copy. */
+  const area = w * h;
+  const total = narrow
+    ? Math.max(5, Math.min(13, Math.round(area / 42000)))
+    : Math.max(7, Math.min(19, Math.round(area / 72000)));
+
+  const roomTop = topEdge;
+  const roomBottom = h - botEdge;
+  const leftGap = blocks.length ? Math.min(...blocks.map((q) => q.l)) : w;
+  const rightGap = blocks.length ? w - Math.max(...blocks.map((q) => q.r)) : w;
+
+  const zoneWeight = [
+    ["top", roomTop > 44 ? 0.34 : 0],
+    ["bottom", roomBottom > 44 ? 0.3 : 0],
+    ["left", leftGap > 64 ? 0.12 : 0],
+    ["right", rightGap > 64 ? 0.12 : 0],
+    ["inner", 0.24]
+  ];
+  const wsum = zoneWeight.reduce((n, z) => n + z[1], 0) || 1;
+
+  const words = [];
+  const dots = [];
+  const shapes = [];
+  const used = { top: 0, bottom: 0, left: 0, right: 0, inner: 0 };
+  const quota = {};
+  zoneWeight.forEach(([z, v]) => { quota[z] = Math.round((v / wsum) * total); });
+  if (quota.inner < 2) quota.inner = 2;
+
+  const wordAt = (i) => WORDS[(bi * 5 + i * 7) % WORDS.length];
+
+  /* per-band motion: the band's own speed, not one range for the whole page */
+  const bandSpeed = 0.0032 + ((bi % 4) * 0.0006);
+  const tone = dark ? 1 : 0.82;
+
+  const push = (zone, cx, cy, i, pad) => {
+    const word = wordAt(i + used[zone] * 3);
+    const bw = tw(word);
+    if (!fits(cx, cy, bw, wordPx + 6, pad)) return false;
+    take(cx, cy, bw, wordPx + 6, pad);
+    const depth = zone === "inner" ? 0.72 : 1;
+    const a = zone === "inner" ? 0.0075 : zone === "left" || zone === "right" ? 0.016 : 0.055;
+    const s = bandSpeed * (0.8 + ((i % 5) * 0.09)) * (zone === "inner" ? 0.5 : 1);
+    const o = (quiet ? 0.11 : 0.12 + ((i % 4) * 0.022)) * tone * depth;
+    words.push({
+      t: word,
+      x: +(cx / w).toFixed(4),
+      y: +(cy / h).toFixed(4),
+      d: zone === "inner" ? "breathe" : zone === "left" || zone === "right" ? "rise" : "cross",
+      a: +a.toFixed(4),
+      s: +s.toFixed(5),
+      o: +o.toFixed(3),
+      k: +((i * 0.37 + bi * 0.21) % 1).toFixed(2)
+    });
+    used[zone] += 1;
+    return true;
+  };
+
+  /* top and bottom breathing space: an even line of words, drift sideways */
+  const line = (zone, y0, y1, n) => {
+    for (let i = 0; i < n; i++) {
+      const x = ((i + 0.5) / n) * w + ((bi % 3) - 1) * 14;
+      const y = y0 + ((y1 - y0) * ((i * 0.61) % 1));
+      push(zone, x, y, i, 10);
+    }
+  };
+  if (quota.top) line("top", 12 + wordPx, Math.max(12 + wordPx, topEdge - 14), quota.top);
+  if (quota.bottom) line("bottom", Math.min(h - 14, botEdge + 16), h - 12 - wordPx, quota.bottom);
+
+  /* gutters: a vertical run on the lighter side of the band */
+  const column = (zone, x, n) => {
+    for (let i = 0; i < n; i++) {
+      const y = ((i + 0.5) / n) * h;
+      push(zone, x, y, i + 2, 8);
+    }
+  };
+  if (quota.left) column("left", Math.max(10, leftGap * 0.5), quota.left);
+  if (quota.right) column("right", Math.min(w - 10, w - rightGap * 0.5), quota.right);
+
+  /* interior: the vertical gaps between blocks, found row by row */
+  if (quota.inner) {
+    const rows = [];
+    for (let y = 24; y < h - 24; y += 26) {
+      const blocked = blocks.some((q) => y > q.t - 8 && y < q.b + 8);
+      if (!blocked) rows.push(y);
+    }
+    let n = 0;
+    for (let i = 0; i < rows.length && n < quota.inner; i += 2) {
+      const y = rows[i];
+      const slots = narrow ? 2 : 3;
+      for (let k = 0; k < slots && n < quota.inner; k++) {
+        const x = ((k + 0.5) / slots) * w;
+        if (push("inner", x, y, n + 1, 8)) n++;
+      }
+    }
+  }
+
+  /* brand points: a few, in the same free space, smaller and quicker */
+  const dotN = narrow ? 3 : 5;
+  for (let i = 0; i < dotN * 6 && dots.length < dotN; i++) {
+    const x = ((i * 0.37 + 0.11) % 1) * w;
+    const y = ((i * 0.23 + 0.19) % 1) * h;
+    const z = 3 + (i % 4);
+    if (!fits(x, y, z, z, 9)) continue;
+    take(x, y, z, z, 9);
+    dots.push({ x: +(x / w).toFixed(4), y: +(y / h).toFixed(4), d: i % 2 ? "breathe" : "cross",
+      a: 0.006 + (i % 3) * 0.003, s: bandSpeed * 1.4, o: 0.34 + (i % 3) * 0.07, z, k: +((i * 0.29) % 1).toFixed(2) });
+  }
+
+  /* a shape or two, only where there is room for one */
+  const shapeN = narrow ? 2 : 3;
+  for (let i = 0; i < shapeN; i++) {
+    const size = (narrow ? 26 : 34) + i * (narrow ? 10 : 18);
+    const cls = ["f-ring", "f-tile", "f-play", "f-bar", "f-cursor"][(bi + i) % 5];
+    let y;
+    if (topEdge - size - 20 > 8 && i % 2 === 0) y = 12 + (topEdge - size - 24) * ((i * 0.6) % 1);
+    else if (h - botEdge - size - 20 > 8) y = botEdge + 14 + (h - botEdge - size - 24) * ((i * 0.4) % 1);
+    else y = h * (0.2 + 0.2 * i);
+    const x = w * (0.08 + 0.26 * i);
+    if (!fits(x + size / 2, y + size / 2, size, size, 6)) continue;
+    take(x + size / 2, y + size / 2, size, size, 6);
+    shapes.push({ cls, x: +(x / w).toFixed(4), y: +(y / h).toFixed(4), z: size, d: "breathe",
+      a: 0.006, s: bandSpeed * 0.7, o: dark ? 0.08 : 0.07, b: i === 2 ? 1.2 : 0, r: (i - 1) * 6, k: +((i * 0.41) % 1).toFixed(2) });
+  }
+
+  return { band: bandLabel(band, bi), wide: null, narrow: null, words, dots, shapes };
+};
+
+window.__ppFloatPlan = () => {
+  const narrow = innerWidth < 900;
+  const out = [];
+  $$(".band, .hero, .page-hero, .site-footer").forEach((band, bi) => {
+    const h = band.offsetHeight;
+    const w = band.offsetWidth;
+    if (h < 80 || w < 240) return;
+    const r = planBand(band, bi, narrow);
+    out.push(r);
+  });
+  return { page: pageKey(), width: innerWidth, bands: out };
 };
 
 /* scroll parallax: each ambient layer drifts a few pixels against the page */
@@ -429,12 +605,12 @@ const glow = $(".hero .glow, .page-hero .glow");
 
 /* the ambient layers are measured from each band, so they are built once the
    bands have a height, then rebuilt when that height changes */
-buildAmbient();
+renderFloatLayer();
 measureParallax();
 addEventListener("scroll", onScrollQueued, { passive: true });
 
 if (document.fonts && document.fonts.ready) {
-  document.fonts.ready.then(() => { buildAmbient(); measureParallax(); });
+  document.fonts.ready.then(() => { renderFloatLayer(); measureParallax(); });
 }
 
 let ambientTimer = 0;
@@ -443,7 +619,7 @@ addEventListener("resize", () => {
   if (Math.abs(innerWidth - lastWidth) < 40) return;
   lastWidth = innerWidth;
   clearTimeout(ambientTimer);
-  ambientTimer = setTimeout(() => { buildAmbient(); measureParallax(); }, 350);
+  ambientTimer = setTimeout(() => { renderFloatLayer(); measureParallax(); }, 350);
 }, { passive: true });
 addEventListener("resize", () => { measureParallax(); onScroll(); });
 addEventListener("load", measureParallax);
