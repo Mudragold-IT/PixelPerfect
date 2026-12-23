@@ -1465,6 +1465,14 @@ p:last-child { margin-bottom: 0; }
   .stage-foot { justify-content: flex-start; }
   .pillar-strip { grid-template-columns: 1fr; }
   .pillar-strip li { border-right: 0; border-bottom: 0; }
+  .pillar-strip li + li { position: relative; }
+  .pillar-strip li + li::before {
+    content: "";
+    position: absolute;
+    inset: 0 clamp(18px, 4vw, 26px) auto;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0));
+  }
   .pillar-strip a, .pillar-strip li:first-child a { padding-inline: clamp(18px, 4vw, 26px); }
   .pillar-strip .go { opacity: 1; transform: none; }
   .pillar-row { grid-template-columns: 1fr; gap: 24px; }
