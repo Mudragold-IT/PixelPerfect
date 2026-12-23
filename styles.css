@@ -171,7 +171,10 @@ p:last-child { margin-bottom: 0; }
   background-image: linear-gradient(100deg, #FFFFFF 0%, #F4F7FA 20%, #DCE3EB 44%, #A9B6C6 62%, #F2F6FA 84%, #FFFFFF 100%);
   -webkit-background-clip: text;
   background-clip: text;
-  color: transparent;
+  color: #fff;
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .grad-silver { color: transparent; }
 }
 
 .eyebrow {
@@ -1391,6 +1394,13 @@ p:last-child { margin-bottom: 0; }
 .js .hero-copy > *:nth-child(4) { transition-delay: .42s; }
 .js .hero.is-in .hero-copy > *, .js .page-hero.is-in .hero-copy > * { opacity: 1; transform: none; }
 
+/* Do not let the entrance transition hide the page's main heading at first
+   paint. The rest of the hero copy can still arrive on the same motion curve. */
+.js .hero-copy > :is(h1, h2, h3, h4, h5, h6, [role="heading"]) {
+  opacity: 1;
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {
@@ -2174,6 +2184,15 @@ p:last-child { margin-bottom: 0; }
    heading tier (--t-h2) or larger gets the same restrained sweep. The gradient
    is made from currentColor, so the heading keeps its own brand hue.
    ========================================================================== */
+
+/* Poppins' ink can be taller than the old .94em display line box. A transparent
+   text fill clipped to its background then loses descender and ascender tips.
+   Keep the heading's normal color as the fallback; transparency is only enabled
+   inside the feature check below, where the always-opaque gradient can paint. */
+.metallic-heading {
+  line-height: 1.12;
+  overflow: visible;
+}
 
 @supports ((-webkit-background-clip: text) or (background-clip: text)) and (color: color-mix(in srgb, currentColor, white)) {
   .metallic-heading {

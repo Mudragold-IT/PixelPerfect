@@ -2,15 +2,16 @@
    Contact details live here. Any value left empty stays hidden on the site. */
 
 /* ==========================================================================
-   DEMO CONTENT — CONTACT BLOCK
-   Every value below is sample data for this demo build, not the studio's real
-   details. Replace them here and they change across every page.
+   SITE CONTACT DETAILS + DEMO CONTACTS
+   The phone and WhatsApp values below are the studio's public contact number.
+   Other values remain sample data. Replace them here to change every page.
    Listed in DEMO-CONTENT.md at the repo root.
    ========================================================================== */
 
 const CONFIG = {
-  phone: "+91 98765 43210",                          // DEMO — example Indian mobile number
-  whatsapp: "919876543210",                          // DEMO — same number, digits only
+  phone: "9628279454",                               // Public display number
+  phoneHref: "tel:+919628279454",                    // International dial target
+  whatsapp: "919628279454",                          // WhatsApp target, digits only
   email: "hello@pixelperfect.example",               // DEMO — .example is a reserved test domain
   address: "",                                        // DEMO — left empty: the studio does not publish a street address
   instagram: "https://www.instagram.com/pixelperfect.demo",            // DEMO
@@ -494,7 +495,7 @@ if (items.length) {
 /* ---------- contact details ---------- */
 
 const details = [
-  CONFIG.phone && [CONFIG.phone, "tel:" + CONFIG.phone.replace(/[^\d+]/g, "")],
+  CONFIG.phone && [CONFIG.phone, CONFIG.phoneHref],
   CONFIG.whatsapp && ["WhatsApp", "https://wa.me/" + CONFIG.whatsapp],
   CONFIG.email && [CONFIG.email, "mailto:" + CONFIG.email],
   CONFIG.address && [CONFIG.address],
