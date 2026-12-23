@@ -2158,3 +2158,12 @@ p:last-child { margin-bottom: 0; }
 .page-hero .frame {
   box-shadow: var(--ring-light), 0 40px 70px -44px rgba(0, 8, 26, .95);
 }
+
+/* The fixed header sits over the top of the first band. Let the field fade in
+   underneath the bar instead of running behind it, so a word never shows
+   through the nav. */
+.hero .ambient,
+.page-hero .ambient {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, transparent calc(var(--header) * .6), #000 calc(var(--header) + 30px));
+  mask-image: linear-gradient(180deg, transparent 0, transparent calc(var(--header) * .6), #000 calc(var(--header) + 30px));
+}
