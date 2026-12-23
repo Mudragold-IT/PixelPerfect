@@ -1,14 +1,117 @@
 /* Pixel Perfect Digital Solutions — site behaviour
    Contact details live here. Any value left empty stays hidden on the site. */
 
+/* ==========================================================================
+   DEMO CONTENT — CONTACT BLOCK
+   Every value below is sample data for this demo build, not the studio's real
+   details. Replace them here and they change across every page.
+   Listed in DEMO-CONTENT.md at the repo root.
+   ========================================================================== */
+
 const CONFIG = {
-  phone: "",     // e.g. "+91 98765 43210"
-  whatsapp: "",  // digits only, with country code, e.g. "919876543210"
-  email: "",
-  address: "",
-  instagram: "", // full URL
-  facebook: "",  // full URL
-  linkedin: ""   // full URL
+  phone: "+91 98765 43210",                          // DEMO — example Indian mobile number
+  whatsapp: "919876543210",                          // DEMO — same number, digits only
+  email: "hello@pixelperfect.example",               // DEMO — .example is a reserved test domain
+  address: "204, Second Floor, Golghar Crossing, Gorakhpur, Uttar Pradesh 273001", // DEMO
+  instagram: "https://www.instagram.com/pixelperfect.demo",            // DEMO
+  facebook: "https://www.facebook.com/pixelperfect.demo",              // DEMO
+  linkedin: "https://www.linkedin.com/company/pixel-perfect-demo"      // DEMO
+};
+
+/* ==========================================================================
+   DEMO CONTENT — WORK AND TESTIMONIALS
+   One object, three case studies and three testimonials. The home page reads
+   the first result of each case study; the Work page reads all of it.
+   Replace the text and numbers here. Keep the ids: the home cards link to
+   work.html#id. Listed in DEMO-CONTENT.md at the repo root.
+   ========================================================================== */
+
+const DEMO = {
+  caseStudies: [
+    {
+      id: "sharma-sweets",
+      client: "Sharma Sweets & Namkeen",
+      pillar: "Digital Marketing",
+      sector: "Sweet shop and namkeen counter, two outlets",
+      city: "Gorakhpur",
+      timeline: "Five months",
+      services: ["Local SEO", "Google Business Profile", "Meta ads", "Monthly reporting"],
+      line: "A forty-year-old shop that only regulars could find.",
+      problem: "Sharma Sweets has stood on the same lane in Gorakhpur for forty years. Two counters, a queue every winter, and almost nothing online. On Google it was a pin with the wrong closing time, four photos and eleven reviews, so anyone new to the area walked into a newer shop two lanes away.",
+      done: [
+        "Rebuilt the Google Business Profile for both counters: correct hours, categories, sixty photos and a reply on every review.",
+        "A one-page site with the locality, the sweets and directions, written the way people search here.",
+        "A festival ad calendar on Meta, with a budget the owner approved before each run."
+      ],
+      results: [
+        { value: "190", label: "calls a month from Google Maps, up from 40" },
+        { value: "4.7", label: "average rating across 210 reviews" },
+        { value: "₹6,000", label: "ad budget a month, never crossed" }
+      ]
+    },
+    {
+      id: "vardhman-interiors",
+      client: "Vardhman Interiors",
+      pillar: "Content Creation",
+      sector: "Modular kitchens and interior fit-outs",
+      city: "Lucknow",
+      timeline: "Six weeks",
+      services: ["Photography", "Reels", "Brand design"],
+      line: "Good work that phone photos made look ordinary.",
+      problem: "Every finished kitchen lived on the owner's phone. Shot at night under yellow bulbs, next to a reel that was only a slideshow. A client could not tell a four-lakh kitchen from a forty-thousand one, and the studio was losing quotes to firms with worse work and better photos.",
+      done: [
+        "One shoot day per project, three projects, daylight and a wide lens, shot to a list agreed with the owner.",
+        "Six reels a month: a walk-through, a before-and-after and one material explainer, each cut to twenty-two seconds with Hindi captions.",
+        "A price-card and colour template, so the feed reads as one studio."
+      ],
+      results: [
+        { value: "2.1 lakh", label: "views on the walk-through reel" },
+        { value: "46", label: "enquiries in six weeks, 31 of them from reels" },
+        { value: "9", label: "site visits booked in the same period" }
+      ]
+    },
+    {
+      id: "kaushal-coaching",
+      client: "Kaushal Coaching Classes",
+      pillar: "IT Solutions",
+      sector: "Coaching centre for classes 9 to 12, 380 students",
+      city: "Gorakhpur",
+      timeline: "Nine weeks",
+      services: ["Website", "Web application", "Support"],
+      line: "Admissions and fees ran on a paper register and WhatsApp.",
+      problem: "Every admission meant a form filled by hand, a receipt written into a register and a photo of it sent on WhatsApp. By July two registers disagreed about who had paid, and the owner spent the evening before each test series calling parents about dues.",
+      done: [
+        "A five-page site: timetable, faculty, results and one admission form that works on a phone.",
+        "A small admission and fee app: student record, receipt, dues list and a WhatsApp reminder, Hindi first.",
+        "Training for two staff and a handover video, so the centre runs it without us."
+      ],
+      results: [
+        { value: "420", label: "admissions handled in one season, no paper register" },
+        { value: "0", label: "receipts lost or written twice" },
+        { value: "1 day", label: "from enquiry to confirmed seat, down from four" }
+      ]
+    }
+  ],
+  testimonials: [
+    {
+      quote: "We thought marketing was for the big shops. Now the phone rings with people who found us on Maps.",
+      name: "Rohit Sharma",
+      business: "Sharma Sweets & Namkeen",
+      city: "Gorakhpur"
+    },
+    {
+      quote: "They shot our work the way a customer walks through it. The reels do the selling now.",
+      name: "Anita Agarwal",
+      business: "Vardhman Interiors",
+      city: "Lucknow"
+    },
+    {
+      quote: "Admissions used to live in a register and in my head. This season it ran on one screen.",
+      name: "Kaushal Yadav",
+      business: "Kaushal Coaching Classes",
+      city: "Gorakhpur"
+    }
+  ]
 };
 
 const root = document.documentElement;
@@ -16,6 +119,72 @@ root.classList.add("js");
 
 const $ = (sel, ctx = document) => ctx.querySelector(sel);
 const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
+
+/* ---------- demo content: render case studies and testimonials ---------- */
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const arrow = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6"/></svg>';
+
+/* home page: three proof cards */
+const proofGrid = $("#proof-grid");
+if (proofGrid) {
+  proofGrid.innerHTML = DEMO.caseStudies.map((c, i) => `
+      <article class="proof-card reveal" style="--d:${i * 100}ms">
+        <span class="tag">${esc(c.pillar)}</span>
+        <div>
+          <h3>${esc(c.client)}</h3>
+          <p>${esc(c.line)}</p>
+          <p class="proof-result"><strong>${esc(c.results[0].value)}</strong>${esc(c.results[0].label)}</p>
+        </div>
+        <a class="link-arrow proof-link" href="work.html#${esc(c.id)}">Read the case study ${arrow}</a>
+      </article>`).join("");
+}
+
+/* home page: three testimonials */
+const quoteGrid = $("#quotes");
+if (quoteGrid) {
+  quoteGrid.innerHTML = DEMO.testimonials.map((t, i) => `
+      <figure class="quote-card reveal" style="--d:${i * 100}ms">
+        <blockquote><p>"${esc(t.quote)}"</p></blockquote>
+        <figcaption><span class="q-name">${esc(t.name)}</span><span class="q-meta">${esc(t.business)} · ${esc(t.city)}</span></figcaption>
+      </figure>`).join("");
+}
+
+/* work page: the full case studies */
+const caseWrap = $("#case-studies");
+if (caseWrap) {
+  caseWrap.innerHTML = DEMO.caseStudies.map((c, i) => `
+    <section class="band ${i % 2 ? "band-soft" : "band-paper"}" id="${esc(c.id)}">
+      <div class="wrap">
+        <div class="case-head">
+          <div>
+            <p class="eyebrow"><span class="num">0${i + 1}</span> ${esc(c.pillar)}</p>
+            <h2 class="h2">${esc(c.client)}</h2>
+            <p class="lead">${esc(c.line)}</p>
+          </div>
+          <dl class="case-meta">
+            <div><dt>Sector</dt><dd>${esc(c.sector)}</dd></div>
+            <div><dt>City</dt><dd>${esc(c.city)}</dd></div>
+            <div><dt>Services</dt><dd>${esc(c.services.join(", "))}</dd></div>
+            <div><dt>Timeline</dt><dd>${esc(c.timeline)}</dd></div>
+          </dl>
+        </div>
+        <div class="case-body">
+          <div class="case-col reveal">
+            <h3 class="case-h">The problem</h3>
+            <p>${esc(c.problem)}</p>
+          </div>
+          <div class="case-col reveal" style="--d:120ms">
+            <h3 class="case-h">What we did</h3>
+            <ul class="case-list">${c.done.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>
+          </div>
+        </div>
+        <div class="case-results">
+          ${c.results.map((r, j) => `<div class="case-result reveal" style="--d:${j * 100}ms"><strong>${esc(r.value)}</strong><span>${esc(r.label)}</span></div>`).join("")}
+        </div>
+      </div>
+    </section>`).join("");
+}
 
 /* ---------- header: stuck state + reading progress ---------- */
 
