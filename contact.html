@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact | Pixel Perfect Digital Solutions</title>
+<meta name="description" content="Send your project brief to Pixel Perfect Digital Solutions, Gorakhpur.">
+<meta name="theme-color" content="#001E54">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pixel Perfect Digital Solutions">
+<meta property="og:title" content="Contact | Pixel Perfect Digital Solutions">
+<meta property="og:description" content="Send your project brief to Pixel Perfect Digital Solutions, Gorakhpur.">
+<link rel="icon" href="assets/favicon.png" sizes="any">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="styles.css">
+<script src="main.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"><i></i></div>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html" aria-label="Pixel Perfect Digital Solutions, home">
+      <img src="assets/logo-reverse.png" alt="Pixel Perfect Digital Solutions" width="915" height="604">
+    </a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <ul class="nav-list"><li><a href="digital-marketing.html">Digital Marketing</a></li><li><a href="content-creation.html">Content Creation</a></li><li><a href="it-solutions.html">IT Solutions</a></li><li><a href="process.html">Process</a></li><li><a href="about.html">About</a></li><li><a href="contact.html" aria-current="page">Contact</a></li></ul>
+      <a class="btn btn-sm nav-cta" href="contact.html#brief">Start a project</a>
+    </nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+      <span class="menu-lines" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </div>
+</header>
+<main id="main">
+<section class="page-hero band-navy">
+  <div class="grid-lines" aria-hidden="true"></div>
+  <div class="glow" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="crumb"><a href="index.html">Home</a> / Contact</p>
+    <div class="grid-2">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="num">01</span> Contact</p>
+        <h1 class="display">Send us your brief</h1>
+        <p class="lead">Tell us the goal. We will help with the details.</p>
+      </div>
+      <div class="pixel-mark" aria-hidden="true">
+        <svg viewBox="0 0 80 80" width="80" height="80" focusable="false" shape-rendering="crispEdges">
+          <rect x="0" y="0" width="30" height="30" fill="#8AB9FF"/>
+          <rect x="40" y="10" width="40" height="40" fill="#0072FE"/>
+          <rect x="0" y="40" width="40" height="40" fill="rgba(255,255,255,.14)"/>
+          <rect x="50" y="60" width="30" height="20" fill="rgba(255,255,255,.14)"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band band-paper" id="brief">
+  <div class="wrap contact-grid">
+    <div class="contact-aside reveal">
+      <p class="eyebrow"><span class="num">01</span> Direct</p>
+      <h2 class="h2">Tell us what you need done.</h2>
+      <p class="lead">A few lines are enough. We will reply with questions, a scope and a price.</p>
+      <ul class="contact-list" data-contact></ul>
+      <p class="contact-empty" data-contact-empty>Phone and email are being added here. Until then, the brief below is yours to copy and share with the studio.</p>
+      <p class="contact-place">Gorakhpur, Uttar Pradesh, India</p>
+    </div>
+    <form class="form reveal" data-brief style="--d:120ms">
+      <div class="form-row">
+        <div class="field"><label for="n">Your name</label><input id="n" name="Name" autocomplete="name" required></div>
+        <div class="field"><label for="b">Business</label><input id="b" name="Business" autocomplete="organization"></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label for="r">Phone or email</label><input id="r" name="Contact" autocomplete="tel" required></div>
+        <div class="field"><label for="s">Need help with</label>
+          <select id="s" name="Service">
+            <option>Digital Marketing</option>
+            <option>Content Creation</option>
+            <option>IT Solutions</option>
+            <option>More than one</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label for="m">What do you want to get done?</label><textarea id="m" name="Goal" rows="5" required></textarea></div>
+      <div class="form-foot">
+        <button class="btn" type="submit">Prepare my brief <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <p class="form-note">Nothing is sent from this page. Your brief is prepared for you to copy, email or send on WhatsApp.</p>
+      </div>
+      <div class="brief-out" id="out" hidden>
+        <p role="status"></p>
+        <textarea readonly aria-label="Your prepared brief"></textarea>
+        <p class="actions"></p>
+      </div>
+    </form>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <img class="footer-logo" src="assets/logo-reverse.png" alt="Pixel Perfect Digital Solutions" width="915" height="604">
+        <p class="footer-motto">Marketing, content and technology, built to the same pixel.</p>
+      </div>
+      <nav class="footer-col" aria-label="Services">
+        <h2 class="footer-h">Services</h2>
+        <ul>
+          <li><a href="digital-marketing.html">Digital Marketing</a></li>
+          <li><a href="content-creation.html">Content Creation</a></li>
+          <li><a href="it-solutions.html">IT Solutions</a></li>
+        </ul>
+      </nav>
+      <nav class="footer-col" aria-label="Studio">
+        <h2 class="footer-h">Studio</h2>
+        <ul>
+          <li><a href="process.html">Process</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="footer-col">
+        <h2 class="footer-h">Contact</h2>
+        <ul data-contact></ul>
+        <p data-contact-empty hidden>Phone and email are being added.</p>
+        <p class="footer-place">Gorakhpur, Uttar Pradesh, India</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© <span data-year>2026</span> Pixel Perfect Digital Solutions</p>
+      <p>Gorakhpur · Uttar Pradesh · India</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
