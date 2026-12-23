@@ -613,3 +613,36 @@ if (stage) {
     }
   }
 }
+
+/* ---------- size-tiered metallic headings ---------- */
+/* Use the rendered --t-h2 token as the cutoff, not a hand-maintained list of
+   selectors. This picks up the hero display and every heading at or above
+   the largest section-heading tier, while leaving small card titles alone. */
+(() => {
+  const selector = 'h1, h2, h3, h4, h5, h6, [role="heading"]';
+  let frame = 0;
+
+  function markByRenderedSize() {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const probe = document.createElement('span');
+      probe.style.cssText = 'position:absolute;visibility:hidden;font-size:var(--t-h2)';
+      document.documentElement.append(probe);
+      const cutoff = parseFloat(getComputedStyle(probe).fontSize);
+      probe.remove();
+
+      document.querySelectorAll(selector).forEach((heading) => {
+        const renderedSize = parseFloat(getComputedStyle(heading).fontSize);
+        heading.classList.toggle('metallic-heading', renderedSize >= cutoff - 0.5);
+      });
+    });
+  }
+
+  markByRenderedSize();
+  window.addEventListener('resize', markByRenderedSize, { passive: true });
+  new MutationObserver((records) => {
+    if (records.some((record) => record.addedNodes.length || record.removedNodes.length)) {
+      markByRenderedSize();
+    }
+  }).observe(document.body, { childList: true, subtree: true });
+})();

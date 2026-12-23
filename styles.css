@@ -2170,41 +2170,18 @@ p:last-child { margin-bottom: 0; }
 
 /* ==========================================================================
    Metallic headings
-   The big type is brushed metal: a wide gradient clipped to the letters with a
-   slow sheen travelling across it. Each heading keeps its own hue - white on
-   the navy bands, brand blue on the light ones - and only the highlight moves,
-   so nothing ever turns grey or loses contrast. Body copy is untouched, and
-   the text stays real text: selectable, copyable, readable by a screen reader.
+   The JS marks semantic headings by rendered size: anything at the section
+   heading tier (--t-h2) or larger gets the same restrained sweep. The gradient
+   is made from currentColor, so the heading keeps its own brand hue.
    ========================================================================== */
 
-@supports ((-webkit-background-clip: text) or (background-clip: text)) {
-  .display,
-  .h2 {
+@supports ((-webkit-background-clip: text) or (background-clip: text)) and (color: color-mix(in srgb, currentColor, white)) {
+  .metallic-heading {
     background-image: linear-gradient(102deg,
-      #001E54 0%, #001E54 22%, #001E54 30%,
-      #3C74BE 36%,
-      #001E54 42%, #001E54 100%);
-    background-size: 340% 100%;
-    background-position: 100% 50%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: metal-sweep 22s linear infinite;
-  }
-
-  .band-navy .display, .band-midnight .display,
-  .hero .display, .page-hero .display,
-  .band-navy .h2, .band-midnight .h2, .site-footer .h2 {
-    background-image: linear-gradient(102deg,
-      #FFFFFF 0%, #FFFFFF 22%, #FFFFFF 30%,
-      #BBD4F6 36%,
-      #FFFFFF 42%, #FFFFFF 100%);
-  }
-
-  /* the silver phrase in the hero h1: same sheen, a shade cooler */
-  .grad-silver {
-    background-image: linear-gradient(102deg,
-      #FFFFFF 0%, #FFFFFF 20%, #E4EDFA 32%, #B7CCEA 40%, #F2F7FF 50%, #FFFFFF 100%);
+      currentColor 0%, currentColor 22%,
+      color-mix(in srgb, currentColor 58%, #BBD4F6 42%) 30%,
+      color-mix(in srgb, currentColor 76%, #BBD4F6 24%) 36%,
+      currentColor 43%, currentColor 100%);
     background-size: 340% 100%;
     background-position: 100% 50%;
     -webkit-background-clip: text;
@@ -2219,9 +2196,9 @@ p:last-child { margin-bottom: 0; }
   to { background-position: -28% 50%; }
 }
 
-/* still metallic when the system asks for calm: the gradient stays, the sweep stops */
+/* Keep the brushed gradient, but stop motion when the user asks for calm. */
 @media (prefers-reduced-motion: reduce) {
-  .display, .h2, .grad-silver {
+  .metallic-heading, .grad-silver {
     animation: none !important;
     background-position: 62% 50%;
   }
