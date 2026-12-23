@@ -471,6 +471,26 @@ if ("IntersectionObserver" in window && items.length) {
   items.forEach((el) => el.classList.add("in"));
 }
 
+/* a jump (an anchor link, a restored scroll position) can carry the page past
+   a heading without the observer ever seeing it cross the viewport, which
+   leaves it clipped shut. Anything at or above the fold is revealed on scroll,
+   so a heading is never left invisible. */
+if (items.length) {
+  let revealQueued = false;
+  const revealPassed = () => {
+    items.forEach((el) => {
+      if (el.classList.contains("in")) return;
+      if (el.getBoundingClientRect().top < window.innerHeight * 0.95) el.classList.add("in");
+    });
+  };
+  addEventListener("scroll", () => {
+    if (revealQueued) return;
+    revealQueued = true;
+    requestAnimationFrame(() => { revealQueued = false; revealPassed(); });
+  }, { passive: true });
+  addEventListener("load", revealPassed);
+}
+
 /* ---------- contact details ---------- */
 
 const details = [
