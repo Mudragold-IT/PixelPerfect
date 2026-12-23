@@ -1785,3 +1785,75 @@ p:last-child { margin-bottom: 0; }
 @media (prefers-reduced-motion: reduce) {
   .ambient, .amb { animation: none !important; transform: none; }
 }
+
+/* ==========================================================================
+   Centred inside the boxes
+   Section heads, page heroes and long body copy stay left, where they read
+   best. Everything inside a card, cell, frame or panel is centred.
+   ========================================================================== */
+
+.proof-card,
+.quote-card,
+.case-result,
+.handoff-panel,
+.principle,
+.steps > li,
+.case-meta > div,
+.spec > div,
+.spec-grid > div,
+.frame,
+.cta-grid,
+.contact-aside,
+.footer-top {
+  text-align: center;
+}
+
+.proof-card .tag,
+.proof-card .proof-link { align-self: center; }
+.proof-card p { margin-inline: auto; }
+.quote-card figcaption { justify-items: center; }
+.quote-card blockquote p { margin-inline: auto; }
+.case-result { justify-items: center; }
+
+.steps > li { display: flex; flex-direction: column; align-items: center; }
+.steps p { margin-inline: auto; }
+.steps .get { justify-content: center; }
+.principle p { margin-inline: auto; }
+
+.handoff-list li { justify-content: center; }
+.handoff-foot { margin-inline: auto; }
+
+.frame-cta { align-self: center; }
+
+.pillar-row > div:first-child { align-items: center; text-align: center; }
+.pillar-row .pillar-copy { margin-inline: auto; }
+
+.cta-grid .lead { margin-inline: auto; }
+.cta-actions { justify-items: center; }
+.cta-note { margin-inline: auto; }
+.form-note { text-align: center; margin-inline: auto; }
+.form-foot { justify-content: center; }
+.field label { text-align: center; }
+
+.contact-aside .lead { margin-inline: auto; }
+.contact-list li { text-align: center; }
+.contact-place { text-align: center; }
+
+.footer-brand,
+.footer-col { text-align: center; }
+.footer-col ul { justify-items: center; }
+.footer-motto { margin-inline: auto; }
+.footer-bottom { justify-content: center; gap: 10px 32px; }
+
+@media (max-width: 720px) {
+  .steps > li { align-items: center; }
+}
+
+/* the closing band reads as one centred column, not a split */
+.cta-grid {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: clamp(26px, 3vw, 40px);
+}
+.cta-grid .lead { max-width: 54ch; }
+.cta-actions { padding-bottom: 0; }

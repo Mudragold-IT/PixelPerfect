@@ -12,7 +12,7 @@ const CONFIG = {
   phone: "+91 98765 43210",                          // DEMO — example Indian mobile number
   whatsapp: "919876543210",                          // DEMO — same number, digits only
   email: "hello@pixelperfect.example",               // DEMO — .example is a reserved test domain
-  address: "204, Second Floor, Golghar Crossing, Gorakhpur, Uttar Pradesh 273001", // DEMO
+  address: "",                                        // DEMO — left empty: the studio does not publish a street address
   instagram: "https://www.instagram.com/pixelperfect.demo",            // DEMO
   facebook: "https://www.facebook.com/pixelperfect.demo",              // DEMO
   linkedin: "https://www.linkedin.com/company/pixel-perfect-demo"      // DEMO
@@ -33,11 +33,10 @@ const DEMO = {
       client: "Sharma Sweets & Namkeen",
       pillar: "Digital Marketing",
       sector: "Sweet shop and namkeen counter, two outlets",
-      city: "Gorakhpur",
       timeline: "Five months",
       services: ["Local SEO", "Google Business Profile", "Meta ads", "Monthly reporting"],
       line: "A forty-year-old shop that only regulars could find.",
-      problem: "Sharma Sweets has stood on the same lane in Gorakhpur for forty years. Two counters, a queue every winter, and almost nothing online. On Google it was a pin with the wrong closing time, four photos and eleven reviews, so anyone new to the area walked into a newer shop two lanes away.",
+      problem: "Sharma Sweets has stood on the same lane for forty years. Two counters, a queue every winter, and almost nothing online. On Google it was a pin with the wrong closing time, four photos and eleven reviews, so anyone new to the area walked into a newer shop two lanes away.",
       done: [
         "Rebuilt the Google Business Profile for both counters: correct hours, categories, sixty photos and a reply on every review.",
         "A one-page site with the locality, the sweets and directions, written the way people search here.",
@@ -54,7 +53,6 @@ const DEMO = {
       client: "Vardhman Interiors",
       pillar: "Content Creation",
       sector: "Modular kitchens and interior fit-outs",
-      city: "Lucknow",
       timeline: "Six weeks",
       services: ["Photography", "Reels", "Brand design"],
       line: "Good work that phone photos made look ordinary.",
@@ -75,7 +73,6 @@ const DEMO = {
       client: "Kaushal Coaching Classes",
       pillar: "IT Solutions",
       sector: "Coaching centre for classes 9 to 12, 380 students",
-      city: "Gorakhpur",
       timeline: "Nine weeks",
       services: ["Website", "Web application", "Support"],
       line: "Admissions and fees ran on a paper register and WhatsApp.",
@@ -97,19 +94,16 @@ const DEMO = {
       quote: "We thought marketing was for the big shops. Now the phone rings with people who found us on Maps.",
       name: "Rohit Sharma",
       business: "Sharma Sweets & Namkeen",
-      city: "Gorakhpur"
     },
     {
       quote: "They shot our work the way a customer walks through it. The reels do the selling now.",
       name: "Anita Agarwal",
       business: "Vardhman Interiors",
-      city: "Lucknow"
     },
     {
       quote: "Admissions used to live in a register and in my head. This season it ran on one screen.",
       name: "Kaushal Yadav",
       business: "Kaushal Coaching Classes",
-      city: "Gorakhpur"
     }
   ]
 };
@@ -146,7 +140,7 @@ if (quoteGrid) {
   quoteGrid.innerHTML = DEMO.testimonials.map((t, i) => `
       <figure class="quote-card reveal" style="--d:${i * 100}ms">
         <blockquote><p>"${esc(t.quote)}"</p></blockquote>
-        <figcaption><span class="q-name">${esc(t.name)}</span><span class="q-meta">${esc(t.business)} · ${esc(t.city)}</span></figcaption>
+        <figcaption><span class="q-name">${esc(t.name)}</span><span class="q-meta">${esc(t.business)}</span></figcaption>
       </figure>`).join("");
 }
 
@@ -164,7 +158,6 @@ if (caseWrap) {
           </div>
           <dl class="case-meta">
             <div><dt>Sector</dt><dd>${esc(c.sector)}</dd></div>
-            <div><dt>City</dt><dd>${esc(c.city)}</dd></div>
             <div><dt>Services</dt><dd>${esc(c.services.join(", "))}</dd></div>
             <div><dt>Timeline</dt><dd>${esc(c.timeline)}</dd></div>
           </dl>

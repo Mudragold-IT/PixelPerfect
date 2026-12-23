@@ -16,7 +16,7 @@ Line numbers are for commit `main` as of 23 December 2026. If they drift, search
 | Phone (shown in the footer and contact page, `tel:` link) | +91 98765 43210 | 12 |
 | WhatsApp (digits only, used by the brief form) | 919876543210 | 13 |
 | Email (footer, contact page, brief form) | hello@pixelperfect.example | 14 |
-| Address (footer and contact page) | 204, Second Floor, Golghar Crossing, Gorakhpur, Uttar Pradesh 273001 | 15 |
+| Address (contact page) | empty by choice — the studio does not publish a street address; set one in main.js:15 if it should appear | 15 |
 | Instagram | https://www.instagram.com/pixelperfect.demo | 16 |
 | Facebook | https://www.facebook.com/pixelperfect.demo | 17 |
 | LinkedIn | https://www.linkedin.com/company/pixel-perfect-demo | 18 |
@@ -49,9 +49,9 @@ The `id` of each entry (`sharma-sweets`, `vardhman-interiors`, `kaushal-coaching
 
 | Item | Demo value | Line |
 | --- | --- | --- |
-| Testimonial 1 | Rohit Sharma, Sharma Sweets & Namkeen, Gorakhpur | 98 |
-| Testimonial 2 | Anita Agarwal, Vardhman Interiors, Lucknow | 104 |
-| Testimonial 3 | Kaushal Yadav, Kaushal Coaching Classes, Gorakhpur | 110 |
+| Testimonial 1 | Rohit Sharma, Sharma Sweets & Namkeen | 97 |
+| Testimonial 2 | Anita Agarwal, Vardhman Interiors | 102 |
+| Testimonial 3 | Kaushal Yadav, Kaushal Coaching Classes | 107 |
 
 Each entry has `quote`, `name`, `business` and `city`.
 
