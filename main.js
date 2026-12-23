@@ -201,11 +201,6 @@ const WORDS = [
 
 /* the occasional larger shape, from the same world */
 const FRAGMENTS = [
-  { cls: "f-type", html: "Aa" },
-  { cls: "f-num", html: "+18%" },
-  { cls: "f-num", html: "24/7" },
-  { cls: "f-chip", html: "Reel" },
-  { cls: "f-code", html: "&lt;/&gt;" },
   { cls: "f-bar", html: "<i></i><i></i><i></i><i></i>" },
   { cls: "f-play", html: "<i></i>" },
   { cls: "f-tile", html: "<i></i><i></i><i></i><i></i>" },
@@ -251,8 +246,8 @@ const buildAmbient = () => {
     /* ---- the word field: groups of words, each drifting on its own line ----
        Words are laid out on a grid first and then handed out one per slot, so
        no two ever land on top of each other. */
-    const groups = narrow ? 3 : 4;
-    const perGroup = narrow ? 4 : 5;
+    const groups = narrow ? 4 : 5;
+    const perGroup = narrow ? 3 : 4;
     const totalWords = groups * perGroup;
     const quiet = band.classList.contains("site-footer");
     const cols = narrow ? 3 : 5;
@@ -285,7 +280,6 @@ const buildAmbient = () => {
         el.textContent = word;
         el.style.setProperty("--x", (((col + .5) / cols) * 100 + (noise(ws) - .5) * 9).toFixed(1) + "%");
         el.style.setProperty("--y", (((row + .5) / rows) * 100 + (noise(ws + 1) - .5) * 9).toFixed(1) + "%");
-        el.style.setProperty("--fs", ((narrow ? 9.5 : 11) + noise(ws + 2) * (narrow ? 2.5 : 4)).toFixed(1) + "px");
         el.style.setProperty("--o", (quiet ? .12 : lerp(.15, .25, noise(ws + 3))).toFixed(3));
         group.appendChild(el);
       }
