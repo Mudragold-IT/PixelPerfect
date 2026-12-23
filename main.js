@@ -180,81 +180,144 @@ if (caseWrap) {
 }
 
 /* ==========================================================================
-   AMBIENT LAYER — ghost fragments of the work
-   One idea, used on every page: the studio's own materials float behind the
-   content, very faint, in the quiet top and bottom margins of each band.
-   Eight fragment types, three depths. Never behind body copy.
+   AMBIENT LAYER — the studio's own materials, always in motion
+   One idea on every page: fragments of the work drift behind the content —
+   a type sample, a metric, a chart, a play button, a tag chip, a code mark,
+   a pixel tile, a focus ring, a cursor. Three depths (the far one is small,
+   blurred and slow; the near one is larger and quicker) and three motions:
+   rising, crossing sideways, breathing in place. Density follows each band's
+   area, so every screenful carries several at once, and nothing stops when
+   the page stops scrolling.
    Styles: the .ambient block at the end of styles.css.
    ========================================================================== */
+
+const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const FRAGMENTS = [
   { cls: "f-type", html: "Aa" },
   { cls: "f-num", html: "+18%" },
+  { cls: "f-num", html: "24/7" },
   { cls: "f-chip", html: "Reel" },
   { cls: "f-code", html: "&lt;/&gt;" },
-  { cls: "f-bar", html: "<i></i><i></i><i></i>" },
+  { cls: "f-bar", html: "<i></i><i></i><i></i><i></i>" },
   { cls: "f-play", html: "<i></i>" },
-  { cls: "f-tile", html: "<i></i><i></i><i></i>" },
-  { cls: "f-ring", html: "" }
+  { cls: "f-tile", html: "<i></i><i></i><i></i><i></i>" },
+  { cls: "f-ring", html: "" },
+  { cls: "f-cursor", html: "" }
 ];
 
-/* deterministic, so a band looks the same on every page load and every visit */
+/* deterministic, so a band looks the same on every visit */
 const noise = (seed) => {
   const x = Math.sin(seed * 12.9898) * 43758.5453;
   return x - Math.floor(x);
 };
+const lerp = (a, b, t) => a + (b - a) * t;
 
-/* depth 0 = far (small, faint, slow, softer), 2 = near */
+/* depth: 0 far, 1 mid, 2 near. size in px, speed in px per second */
 const DEPTH = [
-  { size: .72, alpha: .55, dur: [104, 132], blur: 1.1 },
-  { size: 1, alpha: 1, dur: [76, 100], blur: .5 },
-  { size: 1.18, alpha: 1.25, dur: [58, 78], blur: .2 }
+  { size: [13, 32], speed: [7, 12], alpha: [.07, .10], blur: 1.6 },
+  { size: [26, 62], speed: [14, 22], alpha: [.10, .14], blur: .5 },
+  { size: [56, 116], speed: [24, 40], alpha: [.13, .18], blur: 0 }
 ];
 
-/* quiet slots: the top and bottom padding of a band, never the middle */
-const SLOTS = [
-  { x: "2.5vw", y: "40px", size: 60, depth: 2 },
-  { x: "calc(100% - 17vw)", y: "50px", size: 44, depth: 1 },
-  { x: "5vw", y: "calc(100% - 124px)", size: 52, depth: 1 },
-  { x: "calc(100% - 12vw)", y: "calc(100% - 104px)", size: 36, depth: 0 },
-  { x: "46vw", y: "34px", size: 30, depth: 0 }
-];
+const buildAmbient = () => {
+  $$(".ambient").forEach((el) => el.remove());
+  const vw = innerWidth;
+  const narrow = vw < 700;
 
-const bands = $$(".band, .hero, .page-hero, .site-footer");
-bands.forEach((band, bi) => {
-  const tight = band.classList.contains("band-tight");
-  const count = tight ? 3 : 5;
-  const layer = document.createElement("div");
-  layer.className = "ambient";
-  layer.setAttribute("aria-hidden", "true");
+  $$(".band, .hero, .page-hero, .site-footer").forEach((band, bi) => {
+    const h = band.offsetHeight;
+    const w = band.offsetWidth;
+    if (h < 80 || w < 240) return;
 
-  /* the footer's top-left corner is the logo, so it starts one slot over */
-  const order = band.classList.contains("site-footer") ? [1, 2, 3, 4, 0] : [0, 1, 2, 3, 4];
+    const layer = document.createElement("div");
+    layer.className = "ambient";
+    layer.setAttribute("aria-hidden", "true");
+    layer.style.setProperty("--h", h + "px");
+    layer.style.setProperty("--w", w + "px");
+    /* the drifting point field: a different grain and a different speed on
+       every band, and alternating direction so they never march together */
+    layer.style.setProperty("--dust", Math.round(38 + noise(bi + 2) * 26) + "px");
+    layer.style.setProperty("--dust-dur", Math.round(70 + noise(bi + 6) * 60) + "s");
+    if (bi % 2) layer.classList.add("is-alt");
 
-  for (let i = 0; i < count; i++) {
-    const slot = SLOTS[order[i]];
-    const d = DEPTH[slot.depth];
-    const f = FRAGMENTS[(bi * 3 + i * 5) % FRAGMENTS.length];
-    const seed = bi * 11 + i * 7 + 1;
-    const el = document.createElement("span");
-    el.className = "amb " + f.cls;
-    el.innerHTML = f.html;
-    el.style.setProperty("--x", slot.x);
-    el.style.setProperty("--y", slot.y);
-    el.style.setProperty("--s", Math.round(slot.size * d.size) + "px");
-    el.style.setProperty("--o", (0.095 * d.alpha + noise(seed) * 0.03).toFixed(3));
-    el.style.setProperty("--blur", d.blur + "px");
-    el.style.setProperty("--dur", Math.round(d.dur[0] + noise(seed + 3) * (d.dur[1] - d.dur[0])) + "s");
-    el.style.setProperty("--delay", "-" + Math.round(noise(seed + 5) * 40) + "s");
-    el.style.setProperty("--dx", Math.round((noise(seed + 7) - .5) * 34) + "px");
-    el.style.setProperty("--dy", Math.round((noise(seed + 9) - .5) * 40) + "px");
-    el.style.setProperty("--rot", ((noise(seed + 11) - .5) * 8).toFixed(1) + "deg");
-    el.style.setProperty("--rot2", ((noise(seed + 13) - .5) * 5).toFixed(1) + "deg");
-    layer.appendChild(el);
-  }
+    let count = Math.round(h / (narrow ? 78 : 62) + w / 210);
+    count = Math.max(narrow ? 10 : 12, Math.min(narrow ? 17 : 22, count));
+    /* the footer carries the links, so it breathes a little quieter */
+    if (band.classList.contains("site-footer")) count = Math.round(count * .65);
 
-  band.appendChild(layer);
-});
+    for (let i = 0; i < count; i++) {
+      const seed = bi * 97 + i * 13 + 1;
+      const d = DEPTH[i % 3];
+      const f = FRAGMENTS[(bi * 7 + i * 3) % FRAGMENTS.length];
+      const roll = noise(seed + 2);
+      const mode = roll < .42 ? "rise" : roll < .7 ? "cross" : "breathe";
+
+      /* every ninth fragment is a big quiet shape out at the edge: the kind
+         of thing you catch in the corner of your eye, never head on */
+      const giant = narrow ? i % 6 === 3 : i % 9 === 5;
+      let size = giant
+        ? lerp(narrow ? 120 : 150, narrow ? 190 : 250, noise(seed + 1))
+        : lerp(d.size[0], d.size[1], noise(seed + 1));
+
+      /* golden-ratio spread across the width, with every third one pushed
+         out to an edge so the margins carry the most weight */
+      let x = ((i * 0.61803 + bi * 0.37) % 1) * Math.max(0, w - size);
+      if (i % 3 === 0) {
+        x = i % 6 === 0
+          ? lerp(0, .06, noise(seed + 7)) * w
+          : lerp(.94, 1, noise(seed + 7)) * w - size;
+      }
+      x = Math.max(2, Math.min(w - size - 2, x));
+
+      /* stratified down the band, so no screenful is ever bare */
+      const y = Math.max(4, Math.min(h - size - 4, ((i + noise(seed + 9)) / count) * h));
+
+      const edge = x < w * .1 || x > w * .88;
+      let alpha = giant ? .055 : lerp(d.alpha[0], d.alpha[1], noise(seed + 11));
+      if (edge) alpha *= 1.3;
+      else alpha = Math.min(alpha, .095);   /* over the copy: never the loud one */
+
+      const el = document.createElement("span");
+      el.className = "amb " + f.cls;
+      el.innerHTML = f.html;
+      el.style.setProperty("--x", x.toFixed(1) + "px");
+      el.style.setProperty("--y", y.toFixed(1) + "px");
+      el.style.setProperty("--s", Math.round(size) + "px");
+      el.style.setProperty("--o", alpha.toFixed(3));
+      el.style.setProperty("--blur", (narrow ? d.blur * .7 : d.blur) + "px");
+      el.style.setProperty("--rot", ((noise(seed + 13) - .5) * 16).toFixed(1) + "deg");
+      el.style.setProperty("--rot2", ((noise(seed + 15) - .5) * 12).toFixed(1) + "deg");
+
+      if (mode === "rise") {
+        const travel = h + size + 70;
+        const dur = travel / lerp(d.speed[0], d.speed[1], noise(seed + 17));
+        el.classList.add("is-rise");
+        el.style.setProperty("--dx", Math.round((noise(seed + 19) - .5) * 50) + "px");
+        el.style.setProperty("--dur", dur.toFixed(1) + "s");
+        el.style.setProperty("--delay", (-noise(seed + 21) * dur).toFixed(1) + "s");
+      } else if (mode === "cross") {
+        const travel = w + size + 120;
+        const dur = travel / lerp(d.speed[0], d.speed[1], noise(seed + 17));
+        el.classList.add("is-cross");
+        if (noise(seed + 23) < .5) el.classList.add("is-rev");
+        el.style.setProperty("--dy", Math.round((noise(seed + 19) - .5) * 56) + "px");
+        el.style.setProperty("--dur", dur.toFixed(1) + "s");
+        el.style.setProperty("--delay", (-noise(seed + 21) * dur).toFixed(1) + "s");
+      } else {
+        const dur = 18 + noise(seed + 17) * 20;
+        el.classList.add("is-breathe");
+        el.style.setProperty("--drift", Math.round(6 + noise(seed + 19) * 14) + "px");
+        el.style.setProperty("--dur", dur.toFixed(1) + "s");
+        el.style.setProperty("--delay", (-noise(seed + 21) * dur).toFixed(1) + "s");
+      }
+
+      layer.appendChild(el);
+    }
+
+    band.appendChild(layer);
+  });
+};
 
 /* scroll parallax: each ambient layer drifts a few pixels against the page */
 const parallax = [];
@@ -266,6 +329,7 @@ const measureParallax = () => {
   });
 };
 const driftParallax = () => {
+  if (CALM) return;
   const y = window.scrollY || 0;
   const vh = window.innerHeight;
   parallax.forEach((p) => {
@@ -306,8 +370,25 @@ const onScrollQueued = () => {
 };
 
 const glow = $(".hero .glow, .page-hero .glow");
+
+/* the ambient layers are measured from each band, so they are built once the
+   bands have a height, then rebuilt when that height changes */
+buildAmbient();
 measureParallax();
 addEventListener("scroll", onScrollQueued, { passive: true });
+
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => { buildAmbient(); measureParallax(); });
+}
+
+let ambientTimer = 0;
+let lastWidth = innerWidth;
+addEventListener("resize", () => {
+  if (Math.abs(innerWidth - lastWidth) < 40) return;
+  lastWidth = innerWidth;
+  clearTimeout(ambientTimer);
+  ambientTimer = setTimeout(() => { buildAmbient(); measureParallax(); }, 350);
+}, { passive: true });
 addEventListener("resize", () => { measureParallax(); onScroll(); });
 addEventListener("load", measureParallax);
 onScroll();

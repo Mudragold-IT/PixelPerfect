@@ -227,6 +227,8 @@ p:last-child { margin-bottom: 0; }
   --dots: rgba(255, 255, 255, .07);
   --frag: rgba(138, 185, 255, .34);
   --frag-soft: rgba(255, 255, 255, .14);
+  --frag-amb: rgba(138, 185, 255, .62);
+  --dust-o: .40;
 }
 .band-paper, .band-soft, .band-sky {
   --amb-1: rgba(0, 114, 254, .10);
@@ -235,6 +237,8 @@ p:last-child { margin-bottom: 0; }
   --dots: rgba(0, 30, 84, .08);
   --frag: rgba(0, 87, 194, .26);
   --frag-soft: rgba(0, 30, 84, .12);
+  --frag-amb: rgba(0, 87, 194, .52);
+  --dust-o: .30;
 }
 
 .band-navy a:not(.btn), .band-midnight a:not(.btn), .hero a:not(.btn) { color: #fff; }
@@ -1666,12 +1670,13 @@ p:last-child { margin-bottom: 0; }
 .proof-card .proof-link { order: 3; }
 
 /* ==========================================================================
-   Ambient layer: ghost fragments of the work
-   Behind every band, small pieces of the studio's own craft drift slowly:
-   a type sample, a metric, a chart, a play button, a tag chip, a code
-   bracket, a pixel tile and a focus ring. Brand blues only, 6-12% opacity,
-   placed in the band's quiet margins so no fragment sits behind body copy.
-   Built by main.js (AMBIENT block) so each band can vary depth and speed.
+   Ambient layer: the studio's own materials, always in motion
+   Behind every band, fragments of the work drift: a type sample, a metric,
+   a chart, a play button, a tag chip, a code mark, a pixel tile, a focus
+   ring, a cursor. Three depths and three motions (rising, crossing,
+   breathing), placed by main.js (AMBIENT block) so the density follows each
+   band's size. Brand blues only, and the pieces that cross the copy column
+   are the faintest, so text stays the loudest thing on screen.
    ========================================================================== */
 
 .ambient {
@@ -1684,27 +1689,94 @@ p:last-child { margin-bottom: 0; }
   transform: translate3d(0, var(--par, 0px), 0);
 }
 
+/* a second, slower field of fine points drifting behind everything, so every
+   band keeps moving even where a large shape would sit on the copy */
+.ambient::before {
+  content: "";
+  position: absolute;
+  inset: -14%;
+  color: var(--frag-amb, var(--frag));
+  opacity: var(--dust-o, .38);
+  background-image: radial-gradient(currentColor 1.3px, transparent 1.5px);
+  background-size: var(--dust, 46px) var(--dust, 46px);
+  -webkit-mask-image: radial-gradient(72% 72% at 50% 50%, #000 0%, rgba(0, 0, 0, .55) 58%, transparent 88%);
+  mask-image: radial-gradient(72% 72% at 50% 50%, #000 0%, rgba(0, 0, 0, .55) 58%, transparent 88%);
+  animation: amb-dust var(--dust-dur, 96s) linear infinite;
+}
+
+.ambient.is-alt::before { animation-direction: reverse; }
+
+@keyframes amb-dust {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(calc(-1 * var(--dust, 46px)), calc(-1 * var(--dust, 46px)), 0); }
+}
+
 .amb {
   position: absolute;
-  left: var(--x);
-  top: var(--y);
   display: grid;
   place-items: center;
-  color: var(--frag);
+  color: var(--frag-amb, var(--frag));
   opacity: var(--o, .1);
-  filter: blur(var(--blur, .3px));
+  filter: blur(var(--blur, 0px));
   font-family: var(--head);
   font-weight: 600;
   letter-spacing: -.03em;
   line-height: 1;
   user-select: none;
-  animation: amb-drift var(--dur, 84s) var(--ease-in-out) var(--delay, 0s) infinite alternate;
-  will-change: transform;
+  pointer-events: none;
+  animation-duration: var(--dur, 60s);
+  animation-delay: var(--delay, 0s);
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+  backface-visibility: hidden;
 }
 
-@keyframes amb-drift {
+/* three motions: up the band, across it, or breathing where it sits */
+.amb.is-rise { left: var(--x); top: var(--h); animation-name: amb-rise; }
+.amb.is-cross { left: calc(-1 * (var(--s) + 60px)); top: var(--y); animation-name: amb-cross; }
+.amb.is-cross.is-rev { left: var(--w); animation-name: amb-cross-rev; }
+.amb.is-breathe {
+  left: var(--x);
+  top: var(--y);
+  animation-name: amb-breathe;
+  animation-direction: alternate;
+  animation-timing-function: var(--ease-in-out);
+}
+
+@keyframes amb-rise {
   from { transform: translate3d(0, 0, 0) rotate(var(--rot, 0deg)); }
-  to { transform: translate3d(var(--dx, 12px), var(--dy, -16px), 0) rotate(calc(var(--rot, 0deg) + var(--rot2, 2deg))); }
+  to {
+    transform: translate3d(var(--dx, 0px), calc(-1 * (var(--h) + var(--s) + 70px)), 0)
+      rotate(calc(var(--rot, 0deg) + var(--rot2, 0deg)));
+  }
+}
+
+@keyframes amb-cross {
+  from { transform: translate3d(0, 0, 0) rotate(var(--rot, 0deg)); }
+  to {
+    transform: translate3d(calc(var(--w) + var(--s) + 120px), var(--dy, 0px), 0)
+      rotate(calc(var(--rot, 0deg) + var(--rot2, 0deg)));
+  }
+}
+
+@keyframes amb-cross-rev {
+  from { transform: translate3d(0, 0, 0) rotate(var(--rot, 0deg)); }
+  to {
+    transform: translate3d(calc(-1 * (var(--w) + var(--s) + 120px)), var(--dy, 0px), 0)
+      rotate(calc(var(--rot, 0deg) + var(--rot2, 0deg)));
+  }
+}
+
+@keyframes amb-breathe {
+  from {
+    transform: translate3d(calc(-1 * var(--drift, 10px)), calc(-1 * var(--drift, 10px)), 0)
+      rotate(var(--rot, 0deg)) scale(.92);
+  }
+  to {
+    transform: translate3d(var(--drift, 10px), var(--drift, 10px), 0)
+      rotate(calc(var(--rot, 0deg) + var(--rot2, 0deg))) scale(1.07);
+  }
 }
 
 .amb.f-type { font-size: var(--s); font-weight: 500; }
@@ -1724,20 +1796,21 @@ p:last-child { margin-bottom: 0; }
 .amb.f-bar {
   grid-auto-flow: column;
   align-items: end;
-  gap: calc(var(--s) * .12);
+  gap: calc(var(--s) * .1);
   width: var(--s);
   height: var(--s);
   padding: 0;
 }
 .amb.f-bar i {
   display: block;
-  width: calc(var(--s) * .16);
+  width: calc(var(--s) * .13);
   border-radius: var(--r-2xs);
   background: currentColor;
 }
-.amb.f-bar i:nth-child(1) { height: 42%; }
-.amb.f-bar i:nth-child(2) { height: 78%; }
-.amb.f-bar i:nth-child(3) { height: 58%; }
+.amb.f-bar i:nth-child(1) { height: 38%; }
+.amb.f-bar i:nth-child(2) { height: 74%; }
+.amb.f-bar i:nth-child(3) { height: 52%; }
+.amb.f-bar i:nth-child(4) { height: 94%; }
 
 .amb.f-play {
   width: var(--s);
@@ -1757,7 +1830,7 @@ p:last-child { margin-bottom: 0; }
 
 .amb.f-tile {
   grid-template-columns: repeat(2, 1fr);
-  gap: calc(var(--s) * .16);
+  gap: calc(var(--s) * .14);
   width: var(--s);
   height: var(--s);
 }
@@ -1767,6 +1840,7 @@ p:last-child { margin-bottom: 0; }
   background: currentColor;
 }
 .amb.f-tile i:nth-child(1) { border-radius: var(--r-pill); }
+.amb.f-tile i:nth-child(4) { border-radius: var(--r-pill); opacity: .6; }
 
 .amb.f-ring {
   width: var(--s);
@@ -1775,15 +1849,39 @@ p:last-child { margin-bottom: 0; }
   box-shadow: inset 0 0 0 1.5px currentColor, 0 0 0 6px color-mix(in srgb, currentColor 22%, transparent);
 }
 
-@media (max-width: 900px) {
-  .amb:nth-child(n + 4) { display: none; }
+/* a pointer, softened: the mark of the person the work is for */
+.amb.f-cursor {
+  width: var(--s);
+  height: var(--s);
 }
-@media (max-width: 620px) {
-  .amb:nth-child(n + 3) { display: none; }
+.amb.f-cursor::before {
+  content: "";
+  width: calc(var(--s) * .6);
+  height: calc(var(--s) * .72);
+  background: currentColor;
+  border-radius: 3px;
+  -webkit-clip-path: polygon(0 0, 0 100%, 27% 76%, 45% 100%, 62% 91%, 44% 68%, 78% 64%);
+  clip-path: polygon(0 0, 0 100%, 27% 76%, 45% 100%, 62% 91%, 44% 68%, 78% 64%);
 }
 
+/* the far layer's blur is what makes it read as depth rather than noise;
+   on a phone the same softening is not worth the paint, so it goes */
+@media (max-width: 700px) {
+  .amb { filter: none; }
+}
+
+/* still, but present: no motion at all when the system asks for calm */
 @media (prefers-reduced-motion: reduce) {
-  .ambient, .amb { animation: none !important; transform: none; }
+  .ambient { transform: none !important; }
+  .ambient::before { animation: none !important; }
+  .amb {
+    animation: none !important;
+    transform: rotate(var(--rot, 0deg)) !important;
+  }
+  .amb.is-rise, .amb.is-cross, .amb.is-cross.is-rev {
+    left: var(--x);
+    top: var(--y);
+  }
 }
 
 /* ==========================================================================
