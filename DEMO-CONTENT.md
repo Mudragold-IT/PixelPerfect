@@ -1,27 +1,27 @@
-# Demo content — replace before launch
+# Demo content and contact details
 
-Everything on this site that is not real is listed here. It all lives in one file, **`main.js`**, in two blocks:
+Any remaining sample content is listed here. It all lives in one file, **`main.js`**, in two blocks:
 
-- `CONFIG` — contact details, used in the footer and on the contact page.
+- `CONFIG` — the public phone and WhatsApp number, plus other contact fields, used in the footer and on the contact page.
 - `DEMO` — three case studies and three testimonials, used on the home page and on `work.html`.
 
-Change a value there and it changes everywhere it appears. Nothing else on the site carries a phone number, an email address, a client name or a result number.
+The public phone number is defined in `CONFIG`; do not duplicate it in page files. The case studies and testimonials are examples.
 
-Line numbers are for commit `main` as of 23 December 2026. If they drift, search for the value itself.
+Line numbers match the current source and may drift; search by field name.
 
 ## 1. Contact details — `main.js`, `CONFIG` block
 
-| Item | Demo value | Line |
+| Item | Value in site | Line |
 | --- | --- | --- |
-| Phone (shown in the footer and contact page, `tel:` link) | +91 98765 43210 | 12 |
-| WhatsApp (digits only, used by the brief form) | 919876543210 | 13 |
-| Email (footer, contact page, brief form) | hello@pixelperfect.example | 14 |
-| Address (contact page) | empty by choice — the studio does not publish a street address; set one in main.js:15 if it should appear | 15 |
-| Instagram | https://www.instagram.com/pixelperfect.demo | 16 |
-| Facebook | https://www.facebook.com/pixelperfect.demo | 17 |
-| LinkedIn | https://www.linkedin.com/company/pixel-perfect-demo | 18 |
+| Phone (shown in the footer and contact page, `tel:` link) | 9628279454 (display); `tel:+919628279454` | 12–13 |
+| WhatsApp (digits only, used by the brief form) | 919628279454 | 14 |
+| Email (footer, contact page, brief form) | hello@pixelperfect.example | 15 |
+| Address (contact page) | empty by choice — the studio does not publish a street address; set one in main.js:16 if it should appear | 16 |
+| Instagram | https://www.instagram.com/pixelperfect.demo | 17 |
+| Facebook | https://www.facebook.com/pixelperfect.demo | 18 |
+| LinkedIn | https://www.linkedin.com/company/pixel-perfect-demo | 19 |
 
-The phone number is the standard Indian example number and the email uses `.example`, a domain reserved for tests. Neither can reach a real person. Replace all seven with the studio's own details.
+The phone and WhatsApp values are the studio's public contact number. The email still uses `.example`, a domain reserved for tests; the other sample contact fields also need review before launch.
 
 ## 2. Case studies — `main.js`, `DEMO.caseStudies`
 
