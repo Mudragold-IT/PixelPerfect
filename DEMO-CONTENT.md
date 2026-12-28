@@ -15,13 +15,13 @@ Line numbers match the current source and may drift; search by field name.
 | --- | --- | --- |
 | Phone (shown in the footer and contact page, `tel:` link) | 9628279454 (display); `tel:+919628279454` | 12–13 |
 | WhatsApp (digits only, used by the brief form) | 919628279454 | 14 |
-| Email (footer, contact page, brief form) | hello@pixelperfect.example | 15 |
+| Email (footer, contact page, brief form) | hidden until the real address is set | 15 |
 | Address (contact page) | empty by choice — the studio does not publish a street address; set one in main.js:16 if it should appear | 16 |
-| Instagram | https://www.instagram.com/pixelperfect.demo | 17 |
-| Facebook | https://www.facebook.com/pixelperfect.demo | 18 |
-| LinkedIn | https://www.linkedin.com/company/pixel-perfect-demo | 19 |
+| Instagram | hidden until the real handle is set | 17 |
+| Facebook | hidden until the real page is set | 18 |
+| LinkedIn | hidden until the real page is set | 19 |
 
-The phone and WhatsApp values are the studio's public contact number. The email still uses `.example`, a domain reserved for tests; the other sample contact fields also need review before launch.
+The phone and WhatsApp values are the studio's public contact number. The email and the three social links are now empty, so the site hides them instead of showing a placeholder address and profiles that do not exist; fill them in here when the studio has them.
 
 ## 2. Case studies — `main.js`, `DEMO.caseStudies`
 
@@ -64,12 +64,12 @@ The site's own copy is the real build, with two exceptions made because the sect
 
 Once the case studies are real, those two lines can go back.
 
-## 5. The github.io address
+## 5. The public address
 
-The site is published at `https://mudragold-it.github.io/PixelPerfect/`. That address is written into:
+The site is published at `https://pixelperfectworld.com/`. That address is written into:
 
 - `sitemap.xml` — every `<loc>`
 - `robots.txt` — the `Sitemap:` line
 - the `<link rel="canonical">`, `og:url`, `og:image` and `twitter:image` tags in every page's `<head>`
 
-When the studio's own domain goes live, replace the base address in those places. `assets/og-image.png` (1200 × 630) is the share image; it carries the brand and no demo data, so it does not need replacing.
+Keep every absolute URL on that domain. `assets/og-image.png` (1200 × 630) is the share image; it carries the brand and no demo data, so it does not need replacing.
