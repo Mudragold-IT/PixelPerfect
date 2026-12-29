@@ -12,11 +12,11 @@ const CONFIG = {
   phone: "9628279454",                               // Public display number
   phoneHref: "tel:+919628279454",                    // International dial target
   whatsapp: "919628279454",                          // WhatsApp target, digits only
-  email: "hello@pixelperfect.example",               // DEMO — .example is a reserved test domain
+  email: "",                                         // Awaiting the studio's real address (placeholder .example removed)
   address: "",                                        // DEMO — left empty: the studio does not publish a street address
-  instagram: "https://www.instagram.com/pixelperfect.demo",            // DEMO
-  facebook: "https://www.facebook.com/pixelperfect.demo",              // DEMO
-  linkedin: "https://www.linkedin.com/company/pixel-perfect-demo"      // DEMO
+  instagram: "",                                      // Awaiting the real handle
+  facebook: "",                                       // Awaiting the real page
+  linkedin: ""                                        // Awaiting the real page
 };
 
 /* ==========================================================================
